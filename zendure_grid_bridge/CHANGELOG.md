@@ -1,3 +1,10 @@
+# 0.6.1 – Standby-Korrektur (Feedback von Jörg)
+
+- Vollständige Requests mit `inputLimit=0` und `outputLimit=0` akzeptieren `smartMode=1`, `smartMode=0` sowie fehlendes `smartMode`.
+- Die bisherige Hyper-Aus-Codierung bleibt unverändert: `deviceAutomation`, `autoModelProgram=0`, `autoModel=0`, Lade- und Entladeleistung 0. Kein erfundener Sollwert, kein zusätzliches Kommando.
+- Alle anderen Übersetzungs- und Schreibschutzregeln bleiben unverändert. `acMode` in Reports bleibt ein unveränderter originaler MQTT-Wert.
+- Regressionstests für Standby, manuelles Ladeende und HTTP→MQTT, einschließlich ungültiger Befehle. Reale Geräteausführung noch zu prüfen.
+
 # 0.6.0 – GRID-Entwicklungszweig
 
 - Separate App-ID `zendure_grid_bridge`, getrennte Datenhaltung und Ports (8091/8791).

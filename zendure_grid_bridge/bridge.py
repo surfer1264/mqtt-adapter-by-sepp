@@ -20,7 +20,7 @@ from urllib.parse import urlsplit
 import supervisor_api as sup
 from translator import hyper_command, TranslationError
 
-VERSION="0.6.0"
+VERSION="0.6.1"
 INGRESS_IP="172.30.32.2"
 ID=re.compile(r"[A-Za-z0-9_-]{1,128}\Z")
 NAME=re.compile(r"[A-Za-z0-9_-]{1,48}\Z")

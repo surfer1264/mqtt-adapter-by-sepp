@@ -36,8 +36,8 @@ def hyper_command(properties, device_id):
     smart=integer(properties["smartMode"],"smartMode",0,1) if "smartMode" in keys else None
     if (ac==1 and out!=0) or (ac==2 and inp!=0):
         raise TranslationError("Widersprüchliche Richtung und Leistungsgrenzen")
-    if smart==1 and not (inp or out):
-        raise TranslationError("smartMode EIN bei 0 W ist für Hyper nicht eindeutig übersetzbar")
+    # At zero input AND output, both valid smartMode values (or omission)
+    # are an explicit stop request. Use the existing Hyper power_off encoding.
     if smart==0 and (inp or out):
         raise TranslationError("smartMode AUS widerspricht einer Leistung ungleich null")
     if inp:

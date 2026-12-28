@@ -52,6 +52,71 @@ class Grid(unittest.TestCase):
         for props,program,power in [(DIS,2,350),(STOP,0,0)]:
             self.write(props);a=json.loads(self.b.client.sent[-1][0][1])["arguments"][0]
             self.assertEqual(a["autoModelProgram"],program);self.assertEqual(a["autoModelValue"]["outPower"],power)
+    def test_stop_all_valid_smartmode_and_acmode_variants(self):
+        for ac in (1,2):
+            for smart in (None,0,1):
+                with self.subTest(acMode=ac,smartMode=smart):
+                    props=dict(STOP,acMode=ac)
+                    if smart is not None:props["smartMode"]=smart
+                    tail,cmd=t.hyper_command(props,"D1")
+                    self.assertEqual(tail,"function/invoke")
+                    self.assertEqual(cmd,{"function":"deviceAutomation","deviceKey":"D1",
+                        "arguments":[{"autoModelProgram":0,"autoModelValue":{"chargingType":0,
+                            "chargingPower":0,"freq":0,"outPower":0},"msgType":1,"autoModel":0}]})
+    def test_grid_charge_discharge_to_standby(self):
+        self.arm()
+        # Explicit GRID standby request used both for regular standby and
+        # manual charging termination. Previous reports are not rewritten.
+        for active in (dict(P,smartMode=1),dict(DIS,smartMode=1)):
+            self.write(active)
+            before=len(self.b.client.sent)
+            result=self.write(dict(STOP,smartMode=1))
+            self.assertEqual(result["status"],"mqtt_accepted")
+            self.assertIsNone(result["applied"])
+            self.assertEqual(len(self.b.client.sent),before+1)
+            args,kw=self.b.client.sent[-1]
+            self.assertEqual(args[0],"iot/gDa3tb/D1/function/invoke")
+            self.assertEqual(kw,{"qos":0,"retain":False})
+            a=json.loads(args[1])["arguments"][0]
+            self.assertEqual((a["autoModelProgram"],a["autoModel"]),(0,0))
+            self.assertEqual(a["autoModelValue"]["chargingPower"],0)
+            self.assertEqual(a["autoModelValue"]["outPower"],0)
+        self.assertEqual(self.b.report(self.b.find("hyper01"))["properties"]["acMode"],1)
+    def test_grid_standby_http_end_to_end(self):
+        self.arm()
+        # Loopback represents the controller solely in this isolated test.
+        self.b.allowed_ips.add("127.0.0.1")
+        server=m.Server(("127.0.0.1",0),m.Facade,self.b)
+        threading.Thread(target=server.serve_forever,daemon=True).start()
+        try:
+            def post(properties):
+                c=http.client.HTTPConnection("127.0.0.1",server.server_port,timeout=2)
+                try:
+                    c.request("POST","/hyper01/properties/write",
+                              body=json.dumps({"id":1,"sn":D["sn"],"properties":properties}),
+                              headers={"Content-Type":"application/json"})
+                    r=c.getresponse();return r.status,json.loads(r.read())
+                finally:c.close()
+            for props in (dict(P,smartMode=1),dict(STOP,smartMode=1),
+                          dict(DIS,smartMode=1),dict(STOP,smartMode=1)):
+                status,body=post(props)
+                self.assertEqual(status,200)
+                self.assertEqual(body["status"],"mqtt_accepted")
+                self.assertIsNone(body["applied"])
+            self.assertEqual(len(self.b.client.sent),4)
+            self.assertEqual([json.loads(args[1])["arguments"][0]["autoModelProgram"]
+                                for args,_ in self.b.client.sent],[1,0,2,0])
+            self.assertEqual(post(dict(STOP,smartMode=2))[0],422)
+            self.assertEqual(len(self.b.client.sent),4)
+        finally:server.shutdown();server.server_close()
+    def test_smartmode_validation_unchanged(self):
+        self.arm()
+        for props in (dict(STOP,smartMode=-1),dict(STOP,smartMode=2),
+                      dict(STOP,smartMode=True),dict(STOP,smartMode=None),
+                      dict(P,smartMode=0),dict(DIS,smartMode=0),
+                      {"acMode":1,"inputLimit":0,"smartMode":1},
+                      {"acMode":2,"inputLimit":100,"outputLimit":0,"smartMode":1}):
+            self.rejects(422,props=props)
     def test_invalid_or_incomplete_writes(self):
         self.arm()
         for p in ({"acMode":1,"inputLimit":800},{"acMode":1,"outputLimit":100,"inputLimit":0},dict(P,inputLimit=1201),{"foo":1},dict(P,inputLimit=True)):

@@ -19,7 +19,7 @@ const ctx=vm.createContext({document:{getElementById:$,createElement:t=>new Node
  setInterval:(fn,delay)=>{timers.push(delay);return 1},setTimeout:()=>{},console,confirm:()=>true});
 vm.runInContext(markup.split("<script>")[1].split("</script>")[0].replace("refresh();setInterval(refresh,5000);","setInterval(refresh,5000);"),ctx);
 const run=code=>vm.runInContext(code,ctx);
-const state={version:"0.6.0",connected:true,host:"192.168.10.8",port:8091,mqttHost:"core-mosquitto",mqttPort:1883,message:"MQTT verbunden",
+const state={version:"0.6.1",connected:true,host:"192.168.10.8",port:8091,mqttHost:"core-mosquitto",mqttPort:1883,message:"MQTT verbunden",
  revision:"rev",devices:[{name:"hyper01",label:"Hyper 1",sn:"TESTSERIAL",prodkey:"gDa3tb",deviceId:"D1",online:true,age:1,soc:15,packCount:2,packExpected:2,armed:false,acMode:1,outputHomePower:1199,gridInputPower:0,propertyAges:{acMode:10,outputHomePower:1,gridInputPower:1}}],
  discovered:[{prodkey:"gDa3tb",deviceId:"D2",sn:"TESTSERIAL2"}],allowedIps:[],persistent:false,reportPoll:{state:"active",accepted:3,failed:0,message:"getAll alle 60 Sekunden"},reports:10,published:0,rejected:0};
 (async()=>{

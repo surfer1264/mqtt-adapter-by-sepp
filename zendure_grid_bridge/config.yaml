@@ -1,5 +1,5 @@
 name: "Zendure GRID MQTT Bridge"
-version: "0.6.0"
+version: "0.6.1"
 slug: "zendure_grid_bridge"
 description: "Lokaler MQTT/HTTP-Protokollübersetzer für Zendure GRID und Hyper 2000"
 arch:
