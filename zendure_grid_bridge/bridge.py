@@ -20,7 +20,7 @@ from urllib.parse import urlsplit
 import supervisor_api as sup
 from translator import hyper_command, TranslationError
 
-VERSION="0.6.1"
+VERSION="0.6.2"
 INGRESS_IP="172.30.32.2"
 ID=re.compile(r"[A-Za-z0-9_-]{1,128}\Z")
 NAME=re.compile(r"[A-Za-z0-9_-]{1,48}\Z")
@@ -525,8 +525,10 @@ def mqtt_endpoint(host,port,tls):
 def start_mqtt(b):
     import paho.mqtt.client as mqtt
     try:host,port,user,pw,tls,protocol=mqtt_settings()
-    except (ValueError,OSError,TypeError,AttributeError):
-        b.message="MQTT-Dienst nicht verfügbar; neuer Versuch in 30 Sekunden";log(b.message);return
+    except (ValueError,OSError,TypeError,AttributeError) as exc:
+        # Reason texts carry no credentials (status codes / validation only).
+        b.message="MQTT-Dienst nicht verfügbar; neuer Versuch in 30 Sekunden"
+        log(b.message+" – Grund: "+(str(exc) or type(exc).__name__));return
     b.set_broker(host,port)
     c=mqtt.Client(mqtt.CallbackAPIVersion.VERSION2,client_id="zendure-grid-"+uuid.uuid4().hex,
                   protocol=mqtt.MQTTv31 if protocol=="3.1" else mqtt.MQTTv311)

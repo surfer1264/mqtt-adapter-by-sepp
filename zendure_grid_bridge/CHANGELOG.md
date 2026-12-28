@@ -1,3 +1,7 @@
+# 0.6.2 – Diagnose MQTT-Start
+
+- Bei „MQTT-Dienst nicht verfügbar“ wird jetzt der Grund mitgeloggt (z. B. HTTP-Status des Supervisors, nicht unterstützter Broker, unvollständige Zugangsdaten). Keine Zugangsdaten im Log. Sonst keine Änderung.
+
 # 0.6.1 – Standby-Korrektur (Feedback von Jörg)
 
 - Vollständige Requests mit `inputLimit=0` und `outputLimit=0` akzeptieren `smartMode=1`, `smartMode=0` sowie fehlendes `smartMode`.

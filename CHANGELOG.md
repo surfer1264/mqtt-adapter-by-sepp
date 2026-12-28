@@ -2,6 +2,11 @@
 
 Änderungen am Repository `mqtt-adapter-by-sepp`. Details zur App selbst (wird in Home Assistant angezeigt): [zendure_grid_bridge/CHANGELOG.md](zendure_grid_bridge/CHANGELOG.md).
 
+## 0.6.2 – 2026-12-28 – Diagnose MQTT-Start
+
+### Geändert
+- Log zeigt bei „MQTT-Dienst nicht verfügbar; neuer Versuch in 30 Sekunden“ zusätzlich den Grund. Anlass: 0.6.1 kam in HA nicht über diese Meldung hinaus, die Ursache war im Log nicht erkennbar.
+
 ## 0.6.1 – 2026-12-28 – Standby-Korrektur
 
 ### Behoben
