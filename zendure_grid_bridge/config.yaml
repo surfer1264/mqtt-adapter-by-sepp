@@ -1,0 +1,31 @@
+name: "Zendure GRID MQTT Bridge"
+version: "0.6.0"
+slug: "zendure_grid_bridge"
+description: "Lokaler MQTT/HTTP-Protokollübersetzer für Zendure GRID und Hyper 2000"
+arch:
+  - amd64
+  - aarch64
+startup: application
+boot: manual
+stage: experimental
+hassio_api: true
+hassio_role: default
+services:
+  - mqtt:need
+ingress: true
+ingress_port: 8791
+panel_icon: mdi:battery-sync
+panel_title: Zendure GRID Bridge
+panel_admin: true
+host_network: true
+options:
+  bridge_host: ""
+  bridge_port: 8091
+  report_timeout_seconds: 120
+schema:
+  bridge_host: str
+  bridge_port: int(1024,65535)
+  report_timeout_seconds: int(120,600)
+backup_exclude:
+  - write_policy.json
+  - write_policy.tmp

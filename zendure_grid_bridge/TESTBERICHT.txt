@@ -1,0 +1,36 @@
+Zendure GRID MQTT Bridge 0.6.0 | Offline-Prüfung | 28.12.2026
+Kein HAOS-/Broker-/Hardware-/Docker-Livetest.
+test_actual_http_and_ui_not_public (test_grid.Grid.test_actual_http_and_ui_not_public) ... ok
+test_auto_connect_client (test_grid.Grid.test_auto_connect_client) ... ok
+test_auto_credentials (test_grid.Grid.test_auto_credentials) ... ok
+test_backup_legacy_only_device_data (test_grid.Grid.test_backup_legacy_only_device_data) ... ok
+test_broker_change_revokes_policy (test_grid.Grid.test_broker_change_revokes_policy) ... ok
+test_config_change_revokes_persistent (test_grid.Grid.test_config_change_revokes_persistent) ... ok
+test_default_no_control (test_grid.Grid.test_default_no_control) ... ok
+test_discharge_and_stop (test_grid.Grid.test_discharge_and_stop) ... ok
+test_discovery_only_hyper (test_grid.Grid.test_discovery_only_hyper) ... ok
+test_dns_fallback_uses_only_internal_mosquitto (test_grid.Grid.test_dns_fallback_uses_only_internal_mosquitto) ... ok
+test_duplicate_serial_other_route (test_grid.Grid.test_duplicate_serial_other_route) ... ok
+test_getall_one_minute_only_known_devices (test_grid.Grid.test_getall_one_minute_only_known_devices) ... ok
+test_identity_conflict_revokes_permanent (test_grid.Grid.test_identity_conflict_revokes_permanent) ... ok
+test_invalid_or_incomplete_writes (test_grid.Grid.test_invalid_or_incomplete_writes) ... ok
+test_manual_disarm_persistent (test_grid.Grid.test_manual_disarm_persistent) ... ok
+test_missing_service_no_client (test_grid.Grid.test_missing_service_no_client) ... 2026-12-28T20:45:01+00:00 | MQTT-Dienst nicht verfügbar; neuer Versuch in 30 Sekunden
+ok
+test_network_autodetect (test_grid.Grid.test_network_autodetect) ... ok
+test_persistent_disconnect_stale_and_reconnect (test_grid.Grid.test_persistent_disconnect_stale_and_reconnect) ... ok
+test_persistent_start_only_after_fresh (test_grid.Grid.test_persistent_start_only_after_fresh) ... ok
+test_publish_failure_revokes_permanent (test_grid.Grid.test_publish_failure_revokes_permanent) ... ok
+test_reject_invalid_devices (test_grid.Grid.test_reject_invalid_devices) ... ok
+test_report_and_pack_age_unchanged (test_grid.Grid.test_report_and_pack_age_unchanged) ... ok
+test_revision_and_confirmation (test_grid.Grid.test_revision_and_confirmation) ... ok
+test_session_no_resume (test_grid.Grid.test_session_no_resume) ... ok
+test_stale_backup_revision_rejected (test_grid.Grid.test_stale_backup_revision_rejected) ... ok
+test_translation_charging (test_grid.Grid.test_translation_charging) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 1.029s
+
+OK
+GRID DOM checks: overview, exact URLs, discovery, configurable names, write dialog and persistence, one refresh timer: OK
+YAML, Repository, Python-Syntax, Docker COPY, unveränderter Translator: OK

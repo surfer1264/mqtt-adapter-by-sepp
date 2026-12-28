@@ -1,0 +1,10 @@
+configuration:
+  bridge_host:
+    name: HA-LAN-IP (optional)
+    description: Leer = automatisch über den Supervisor. Nur falls die automatische Erkennung scheitert, die eigene HA-LAN-IPv4 eintragen.
+  bridge_port:
+    name: HTTP-Port
+    description: Standard 8091. Nicht für andere Apps belegte Ports verwenden.
+  report_timeout_seconds:
+    name: Report-Zeitlimit (Sekunden)
+    description: Standard 120 Sekunden; getAll erfolgt alle 60 Sekunden. Ältere Werte werden nicht ausgegeben.
