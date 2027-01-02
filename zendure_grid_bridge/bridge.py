@@ -23,7 +23,7 @@ from translator import hyper_command, TranslationError
 from trace_monitor import Trace
 from grid_access import Access
 
-VERSION="0.7.1"
+VERSION="0.7.2"
 INGRESS_IP="172.30.32.2"
 ID=re.compile(r"[A-Za-z0-9_-]{1,128}\Z")
 NAME=re.compile(r"[A-Za-z0-9_-]{1,48}\Z")
@@ -725,6 +725,10 @@ class Bridge:
             if tx["stopPhase"]=="failed":
                 raise RequestError(tx.get("stopFailureStatus",504),"Standby fehlgeschlagen; realen Gerätezustand prüfen")
             if tx["stopPhase"]!="complete" and self.clock()-tx["stopCreated"]>=STOP_JOB_TIMEOUT:
+                # A timeout before any control publish is distinct from an
+                # uncertain or rejected write. Only a new authorized 0-W POST
+                # may replace such a read-only preflight (see write()).
+                tx["stopPreflightExpired"]=(tx["stopPhase"]=="prepare_limits" and not tx["steps"])
                 tx["stopPhase"]="failed";tx["stopFailureStatus"]=504
                 self.trace_call("event","standby_failed",route(d),reason="job_timeout")
                 raise RequestError(504,"Standby nicht innerhalb von 120 Sekunden bestätigt; realen Gerätezustand prüfen")
@@ -1112,6 +1116,18 @@ class Bridge:
                 if job and is_stop:
                     if job["peer"]!=peer:
                         raise RequestError(409,"Standby-Auftrag gehört zu anderer autorisierter Quell-IP")
+                    # Steps are registered before any control publish attempt.
+                    # Never replace a job after one, even if its ACK was lost.
+                    # No timer, read or MQTT callback can trigger this path.
+                    expired_preflight=(not job["steps"] and job.get("reply") is not False and
+                        ((job["stopPhase"]=="prepare_limits" and self.clock()-job["stopCreated"]>=STOP_JOB_TIMEOUT)
+                         or (job["stopPhase"]=="failed" and job.get("stopPreflightExpired") is True
+                             and job.get("stopFailureStatus")==504)))
+                    if expired_preflight:
+                        self.trace_call("event","standby_preflight_restart",r,ageSeconds=self.clock()-job["stopCreated"])
+                        self.cancel_stop(r,"vorpruefung_abgelaufen_neuer_nullauftrag")
+                        job=None
+                if job and is_stop:
                     tx=job;resumed=True
                     tx["deadline"]=time.monotonic()+WRITE_TIMEOUT
                 elif active and is_active:

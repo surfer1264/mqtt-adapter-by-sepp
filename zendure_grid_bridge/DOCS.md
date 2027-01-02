@@ -112,7 +112,7 @@ Diese Sperren nicht gleichzeitig von einer anderen App (z. B. der internen Zendu
 | HTTP 503 „Keine eindeutige Betriebsrichtung“ | Lade- und Entladeleistung widersprüchlich oder zeitlich nicht vergleichbar; meist nach wenigen Sekunden vorbei. |
 | HTTP 502 „Hyper meldet success=0“ | Hyper hat den Befehl abgelehnt. |
 | HTTP 503 „MQTT-PUBACK fehlt; Schreibfreigabe zurückgenommen“ oder HTTP 502 „MQTT-Publish fehlgeschlagen“ | Der Broker hat einen Leistungsbefehl nicht innerhalb von 0,8 s bestätigt oder abgelehnt. Die Bridge weiß dann nicht, ob der Befehl angekommen ist, und nimmt die Schreibfreigabe für **alle Speicher** zurück (auch eine dauerhafte). Danach bekommt GRID für jeden Speicher HTTP 403. Siehe Kasten unten. |
-| HTTP 504 „Standby noch nicht bestätigt …“ | Aus-Befehl gesendet, Stillstand aber noch nicht durch frische Werte belegt. Nächster 0-W-Befehl setzt fort. Nach 120 s ohne Bestätigung: **realen Gerätezustand prüfen**. |
+| HTTP 504 „Standby noch nicht bestätigt …“ | Vorprüfung oder Zustandsbestätigung noch offen. Nächster autorisierter 0-W-Befehl setzt fort. Ist nur die Vorprüfung nach 120 s abgelaufen, ohne dass ein Steuerbefehl versucht wurde, beginnt die nächste gültige 0-W-Anforderung derselben Quell-IP eine neue Vorprüfung. Nach einem Schreibversuch und Ablauf der Bestätigungsfrist: **realen Gerätezustand prüfen**; keine automatische Wiederholung. |
 
 Ein HTTP 200 mit `applied: null` bestätigt nur die Gerätequittung, **nicht** physische 0 W.
 
