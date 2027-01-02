@@ -8,3 +8,18 @@ configuration:
   report_timeout_seconds:
     name: Report-Zeitlimit (Sekunden)
     description: Standard 120 Sekunden; getAll erfolgt alle 60 Sekunden. Ältere Werte werden nicht ausgegeben.
+  wan_control_enabled:
+    name: FRITZ!Box-Internetsperre
+    description: Optionaler Zugriff auf die Internetzugangsschalter der FRITZ!Box Tools.
+  cloud_mqtt_test_enabled:
+    name: Zendure-Cloud-MQTT-Sperre
+    description: Optionaler Host-Firewallzugriff auf bestätigte Cloud-MQTT-Ziele.
+  manager_control_enabled:
+    name: Zendure-Manager-Schalter
+    description: Optionaler manueller OFF-Schalter und Abfrage des Betriebsmodus.
+  adaptive_refresh_enabled:
+    name: Bedarfsgerechte Report-Auffrischung
+    description: Zusätzliche begrenzte getAll-Leseabfragen nur bei freigegebenen Speichern mit aktiven oder offenen Standby-Befehlen. Keine zusätzlichen Steuerbefehle. Aus = bisheriger Abfragetakt.
+  standby_ack_enabled:
+    name: Frühere HTTP-Antwort bei Standby-Quittung
+    description: Standard AN. Positiv quittierter Aus-Befehl wird mit HTTP 200 (status device_confirmed, standbyPending) beantwortet, während der reale Stillstand weiter über frische MQTT-Werte bestätigt wird. Aus = bisherige strenge HTTP-Antwort.

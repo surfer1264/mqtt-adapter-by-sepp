@@ -1,40 +1,46 @@
-Zendure GRID MQTT Bridge 0.6.1 | Offline-Prüfung
-Kein HAOS-/Broker-/Hardware-/Docker-Livetest.
-test_actual_http_and_ui_not_public (test_grid.Grid.test_actual_http_and_ui_not_public) ... ok
-test_auto_connect_client (test_grid.Grid.test_auto_connect_client) ... ok
-test_auto_credentials (test_grid.Grid.test_auto_credentials) ... ok
-test_backup_legacy_only_device_data (test_grid.Grid.test_backup_legacy_only_device_data) ... ok
-test_broker_change_revokes_policy (test_grid.Grid.test_broker_change_revokes_policy) ... ok
-test_config_change_revokes_persistent (test_grid.Grid.test_config_change_revokes_persistent) ... ok
-test_default_no_control (test_grid.Grid.test_default_no_control) ... ok
-test_discharge_and_stop (test_grid.Grid.test_discharge_and_stop) ... ok
-test_discovery_only_hyper (test_grid.Grid.test_discovery_only_hyper) ... ok
-test_dns_fallback_uses_only_internal_mosquitto (test_grid.Grid.test_dns_fallback_uses_only_internal_mosquitto) ... ok
-test_duplicate_serial_other_route (test_grid.Grid.test_duplicate_serial_other_route) ... ok
-test_getall_one_minute_only_known_devices (test_grid.Grid.test_getall_one_minute_only_known_devices) ... ok
-test_grid_charge_discharge_to_standby (test_grid.Grid.test_grid_charge_discharge_to_standby) ... ok
-test_grid_standby_http_end_to_end (test_grid.Grid.test_grid_standby_http_end_to_end) ... ok
-test_identity_conflict_revokes_permanent (test_grid.Grid.test_identity_conflict_revokes_permanent) ... ok
-test_invalid_or_incomplete_writes (test_grid.Grid.test_invalid_or_incomplete_writes) ... ok
-test_manual_disarm_persistent (test_grid.Grid.test_manual_disarm_persistent) ... ok
-test_missing_service_no_client (test_grid.Grid.test_missing_service_no_client) ... 2026-12-28T21:56:01+00:00 | MQTT-Dienst nicht verfügbar; neuer Versuch in 30 Sekunden
-ok
-test_network_autodetect (test_grid.Grid.test_network_autodetect) ... ok
-test_persistent_disconnect_stale_and_reconnect (test_grid.Grid.test_persistent_disconnect_stale_and_reconnect) ... ok
-test_persistent_start_only_after_fresh (test_grid.Grid.test_persistent_start_only_after_fresh) ... ok
-test_publish_failure_revokes_permanent (test_grid.Grid.test_publish_failure_revokes_permanent) ... ok
-test_reject_invalid_devices (test_grid.Grid.test_reject_invalid_devices) ... ok
-test_report_and_pack_age_unchanged (test_grid.Grid.test_report_and_pack_age_unchanged) ... ok
-test_revision_and_confirmation (test_grid.Grid.test_revision_and_confirmation) ... ok
-test_session_no_resume (test_grid.Grid.test_session_no_resume) ... ok
-test_smartmode_validation_unchanged (test_grid.Grid.test_smartmode_validation_unchanged) ... ok
-test_stale_backup_revision_rejected (test_grid.Grid.test_stale_backup_revision_rejected) ... ok
-test_stop_all_valid_smartmode_and_acmode_variants (test_grid.Grid.test_stop_all_valid_smartmode_and_acmode_variants) ... ok
-test_translation_charging (test_grid.Grid.test_translation_charging) ... ok
+Zendure GRID MQTT Bridge 0.6.17 – Offline-Prüfung
+Stand: 01.01.2027
+Basis: 0.6.16 Entwicklerpaket.
+218 Python-Tests bestanden. DOM-Simulation inklusive der beiden
+neuen Anzeigetexte bestanden. Alle Laufzeitdateien bytegenau mit 0.6.16
+verglichen: nur Versionsnummern und zwei UI-Texte unterscheiden sich.
+Bedarfsabfragen, Sicherheitsversion 6 und alle Funktionen unverändert.
+Kein HAOS-Build oder Hardwaretest der 0.6.17 durchgeführt.
 
-----------------------------------------------------------------------
-Ran 30 tests in 1.582s
+Historischer Testbericht der 0.6.16:
+------------------------------------------------------------
 
-OK
-GRID DOM checks: overview, exact URLs, discovery, configurable names, write dialog and persistence, one refresh timer: OK
-600 Befehlsvarianten gegen 0.6.0 verglichen: ausschließlich vollständige 0-W-Befehle mit smartMode=1 und acMode 1 oder 2 ändern das Ergebnis. Struktur, Syntax, Version, Port und unveränderte Lizenzen geprüft.
+Zendure GRID MQTT Bridge 0.6.16 – Offline-Prüfung
+Stand: 01.01.2027
+Basis: ausgeliefertes ZIP 0.6.15. Geänderte HTTP-Quittierung nur bei
+einstufigem Automatik-Aus mit vorher belegten Null-Limits und echter,
+korrelierter positiver Gerätequittung; applied=null, Zustand separat.
+
+218 Python-Tests bestanden (197 bisherige + 21 neue).
+Vier der bisherigen vom Antwortwechsel betroffenen Prüfungen werden
+mit standby_ack_enabled=false als Regression des strengen Pfads
+ausgeführt (FastPreflight-Klasse und betroffener AdaptiveRefresh-Test);
+neue Tests prüfen den standardmäßig aktiven 0.6.16-Pfad.
+Neue Prüfungen: aktive Lade-/Entladerichtung, kein scheinbarer 0-W-Wert,
+passive Vollbestätigung und Teilreports, identischer Folgeauftrag ohne
+Nachsendung und begrenztes ACK-Fenster, strenger Fallback, fehlende,
+falsche, mehrdeutige, retained und negative ACK, fehlender PUBACK,
+Vor-Nullsetzung und widersprüchliche/entfernte Limits, unvollständiges
+Schreibtopic-Monitoring, nachträglich negativer ACK, Timeout ohne
+autonome Wiederholung, neuer Sollwert/Fremdbefehl/Trennung,
+drei sequenzielle HTTP-Stopps, alte Freigabeversion, Diagnose aus.
+DOM-Simulation inkl. neuer Diagnosezähler und Standby-Status bestanden.
+
+Unverändert: Übersetzer, Cache-Ausgabe, Sollwert/Regeltakt, Cloud-/
+FRITZ!Box-/Manager-Logik, Abfragezeitpunkte und Refresh-Grenzen,
+passive Energie-Diagnose. Controller-Skripte und Konfigurationen
+sind in diesem Entwicklerpaket nicht enthalten. Sicherheitsversion 6: nach Upgrade
+einmal ausdrücklich neu freigeben. Kein Gerät wurde gesteuert.
+
+Nicht durch diese Offline-Tests geprüft: echte Hyper/Shelly, realer MQTT-Broker, HAOS-Installation,
+Docker-Build, Netzregelgüte, Firewall/FRITZ!Box auf Hardware. Kein
+Nachweis, dass alle 504 verschwinden oder der 4,5-s-Takt eingehalten
+wird. Die 6-s-Taktänderung ist nicht Bestandteil dieses Pakets.
+
+Nachfolgende reale Anwender-Tests sind gesondert in PRAXISTEST_0.6.16.md
+auf Repository-Ebene dokumentiert. Sie ersetzen keine breitere Validierung.

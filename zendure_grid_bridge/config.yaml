@@ -1,5 +1,5 @@
 name: "Zendure GRID MQTT Bridge"
-version: "0.6.2"
+version: "0.6.17"
 slug: "zendure_grid_bridge"
 description: "Lokaler MQTT/HTTP-Protokollübersetzer für Zendure GRID und Hyper 2000"
 arch:
@@ -9,6 +9,7 @@ startup: application
 boot: manual
 stage: experimental
 hassio_api: true
+homeassistant_api: true
 hassio_role: default
 services:
   - mqtt:need
@@ -18,14 +19,31 @@ panel_icon: mdi:battery-sync
 panel_title: Zendure GRID Bridge
 panel_admin: true
 host_network: true
+privileged:
+  - NET_ADMIN
+map:
+  - type: homeassistant_config
+    read_only: true
 options:
   bridge_host: ""
   bridge_port: 8091
   report_timeout_seconds: 120
+  wan_control_enabled: false
+  cloud_mqtt_test_enabled: false
+  manager_control_enabled: false
+  adaptive_refresh_enabled: true
+  standby_ack_enabled: true
 schema:
   bridge_host: str
   bridge_port: int(1024,65535)
   report_timeout_seconds: int(120,600)
+  wan_control_enabled: bool
+  cloud_mqtt_test_enabled: bool
+  manager_control_enabled: bool
+  adaptive_refresh_enabled: bool
+  standby_ack_enabled: bool
 backup_exclude:
   - write_policy.json
   - write_policy.tmp
+  - cloud_guard.json
+  - cloud_guard.tmp

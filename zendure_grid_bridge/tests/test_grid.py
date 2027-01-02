@@ -12,8 +12,29 @@ DIS={"acMode":2,"inputLimit":0,"outputLimit":350}
 STOP={"acMode":1,"inputLimit":0,"outputLimit":0}
 CTRL="192.168.10.5"
 class MQTT:
-    def __init__(self):self.sent=[];self.filters=[];self.rc=0
-    def publish(self,*a,**kw):self.sent.append((a,kw));return types.SimpleNamespace(rc=self.rc)
+    def __init__(self,b):
+        self.b=b;self.sent=[];self.filters=[];self.rc=0;self.ack=True
+        self.response=True;self.on_command=None;self.state={}
+    def emit(self,topic,body,retain=False):
+        self.b.on_message(self,None,types.SimpleNamespace(topic=topic,payload=json.dumps(body).encode(),retain=retain))
+    def publish(self,*a,**kw):
+        self.sent.append((a,kw))
+        topic=a[0];body=json.loads(a[1]);prefix,tail=topic.split("/",3)[:3],topic.split("/",3)[3]
+        base="/".join(prefix)
+        if self.rc==0:
+            if self.on_command:
+                self.on_command(self,base,tail,body)
+            elif tail=="function/invoke":
+                arg=body["arguments"][0];v=arg["autoModelValue"]
+                self.state={"autoModel":arg["autoModel"],"inputLimit":0,"outputLimit":0,
+                            "gridInputPower":v["chargingPower"],"outputHomePower":v["outPower"]}
+                if self.response is not None:self.emit(topic+"/reply",{"messageId":body["messageId"],"success":self.response})
+                self.emit(base+"/properties/report",{"properties":self.state})
+            elif tail=="properties/write":
+                self.state.update(body["properties"])
+                if self.response is not None:self.emit(topic+"/reply",{"messageId":body["messageId"],"success":self.response})
+                self.emit(base+"/properties/report",{"properties":self.state})
+        return types.SimpleNamespace(rc=self.rc,wait_for_publish=lambda timeout:None,is_published=lambda:self.ack)
     def subscribe(self,filters):self.filters=filters;return 0,1
 class Grid(unittest.TestCase):
     def setUp(self):
@@ -24,11 +45,11 @@ class Grid(unittest.TestCase):
         self.report()
     def tearDown(self):self.temp.cleanup()
     def connect(self,b):
-        b.set_broker("core-mosquitto",1883);b.client=MQTT()
-        b.on_connect(b.client,None,None,0);b.on_subscribe(b.client,None,1,[0]*6)
+        b.set_broker("core-mosquitto",1883);b.client=MQTT(b);b.retire_client=False
+        b.on_connect(b.client,None,None,0);b.on_subscribe(b.client,None,1,[0]*21)
     def report(self,props=None,dev="D1",sn="TESTSERIAL1",extra=None,topic=None,retain=False,b=None):
         b=b or self.b;msg=types.SimpleNamespace(topic=topic or "iot/gDa3tb/"+dev+"/properties/report",retain=retain,
-            payload=json.dumps({"properties":props or {"acMode":1,"electricLevel":15,"gridInputPower":0},"sn":sn,**(extra or {})}).encode())
+            payload=json.dumps({"properties":props or {"acMode":1,"electricLevel":15,"gridInputPower":0,"outputHomePower":0,"autoModel":0,"inputLimit":0,"outputLimit":0},"sn":sn,**(extra or {})}).encode())
         b.on_message(b.client,None,msg)
     def arm(self,persistent=False,b=None,**kw):
         b=b or self.b;b.arm(dict(names=["hyper01"],ips=[CTRL],exclusive=True,persistent=persistent,revision=b.revision(),**kw))
@@ -44,8 +65,8 @@ class Grid(unittest.TestCase):
         self.assertEqual(self.b.client.sent,[])
         self.assertEqual(self.b.opts["bridge_port"],8091)
     def test_translation_charging(self):
-        self.arm();r=self.write();self.assertEqual(r["status"],"mqtt_accepted");self.assertIsNone(r["applied"])
-        args,kw=self.b.client.sent[0];self.assertEqual(args[0],"iot/gDa3tb/D1/function/invoke");self.assertEqual(kw,{"qos":0,"retain":False})
+        self.arm();r=self.write();self.assertEqual(r["status"],"state_confirmed");self.assertTrue(r["applied"])
+        args,kw=self.b.client.sent[0];self.assertEqual(args[0],"iot/gDa3tb/D1/function/invoke");self.assertEqual(kw,{"qos":1,"retain":False})
         self.assertEqual(json.loads(args[1])["arguments"][0]["autoModelValue"]["chargingPower"],750)
     def test_discharge_and_stop(self):
         self.arm()
@@ -71,12 +92,12 @@ class Grid(unittest.TestCase):
             self.write(active)
             before=len(self.b.client.sent)
             result=self.write(dict(STOP,smartMode=1))
-            self.assertEqual(result["status"],"mqtt_accepted")
-            self.assertIsNone(result["applied"])
+            self.assertEqual(result["status"],"state_confirmed")
+            self.assertTrue(result["applied"])
             self.assertEqual(len(self.b.client.sent),before+1)
             args,kw=self.b.client.sent[-1]
             self.assertEqual(args[0],"iot/gDa3tb/D1/function/invoke")
-            self.assertEqual(kw,{"qos":0,"retain":False})
+            self.assertEqual(kw,{"qos":1,"retain":False})
             a=json.loads(args[1])["arguments"][0]
             self.assertEqual((a["autoModelProgram"],a["autoModel"]),(0,0))
             self.assertEqual(a["autoModelValue"]["chargingPower"],0)
@@ -101,14 +122,137 @@ class Grid(unittest.TestCase):
                           dict(DIS,smartMode=1),dict(STOP,smartMode=1)):
                 status,body=post(props)
                 self.assertEqual(status,200)
-                self.assertEqual(body["status"],"mqtt_accepted")
-                self.assertIsNone(body["applied"])
+                self.assertEqual(body["status"],"state_confirmed")
+                self.assertTrue(body["applied"])
             self.assertEqual(len(self.b.client.sent),4)
             self.assertEqual([json.loads(args[1])["arguments"][0]["autoModelProgram"]
                                 for args,_ in self.b.client.sent],[1,0,2,0])
             self.assertEqual(post(dict(STOP,smartMode=2))[0],422)
             self.assertEqual(len(self.b.client.sent),4)
         finally:server.shutdown();server.server_close()
+    def test_reply_only_confirms_acceptance_not_physical_power(self):
+        self.arm()
+        def hook(c,base,tail,body):
+            if tail=="function/invoke":c.emit(base+"/"+tail+"/reply",{"messageId":body["messageId"],"success":1})
+        self.b.client.on_command=hook
+        r=self.write()
+        self.assertEqual(r["status"],"device_confirmed");self.assertIsNone(r["applied"])
+        self.assertEqual(self.b.status()["confirmed"],1)
+    def test_puback_alone_and_old_matching_report_are_not_success(self):
+        self.arm();self.report({"autoModel":8,"gridInputPower":750,"outputHomePower":0})
+        self.b.client.on_command=lambda *args:None
+        with patch.object(m,"WRITE_TIMEOUT",.035),self.assertRaises(m.RequestError) as e:self.write()
+        self.assertEqual(e.exception.status,504);self.assertEqual(self.b.confirmed,0)
+        self.assertEqual(self.b.confirmation_failed,1)
+    def test_wrong_reply_ignored(self):
+        self.arm()
+        def hook(c,base,tail,body):
+            if tail!="function/invoke":return
+            mid=body["messageId"];reply=base+"/"+tail+"/reply"
+            c.emit(reply,{"messageId":mid-1,"success":1})
+            c.emit(reply.replace("/D1/","/D2/"),{"messageId":mid,"success":1})
+            c.emit(reply,{"messageId":mid,"success":1},retain=True)
+            c.emit(reply,{"messageId":mid,"success":1,"sn":"WRONG"})
+            c.emit(reply,{"messageId":mid})
+        self.b.client.on_command=hook
+        with patch.object(m,"WRITE_TIMEOUT",.035),self.assertRaises(m.RequestError) as e:self.write()
+        self.assertEqual(e.exception.status,504)
+    def test_negative_ack_overrides_state(self):
+        self.arm();self.b.client.response=False
+        with self.assertRaises(m.RequestError) as e:self.write()
+        self.assertEqual(e.exception.status,502);self.assertEqual(self.b.confirmed,0)
+    def test_loss_of_puback_revokes_and_retires_even_with_device_reply(self):
+        self.arm(True);self.b.client.ack=False
+        with self.assertRaises(m.RequestError) as e:self.write()
+        self.assertEqual(e.exception.status,503);self.assertFalse(self.b.connected)
+        self.assertTrue(self.b.retire_client);self.assertIsNone(self.b.policy)
+    def test_standby_cleanup_only_nonzero_confirmed_limits(self):
+        self.arm()
+        def hook(c,base,tail,body):
+            if tail=="function/invoke":
+                c.emit(base+"/"+tail+"/reply",{"messageId":body["messageId"],"success":1})
+                c.emit(base+"/properties/report",{"properties":{"autoModel":0,"inputLimit":1200,"outputLimit":0,"gridInputPower":1198,"outputHomePower":0}})
+            elif tail=="properties/write":
+                self.assertEqual(body["properties"],{"inputLimit":0})
+                c.emit(base+"/"+tail+"/reply",{"messageId":body["messageId"],"success":1})
+                c.emit(base+"/properties/report",{"properties":{"autoModel":0,"inputLimit":0,"outputLimit":0,"gridInputPower":2,"outputHomePower":0}})
+        self.b.client.on_command=hook
+        self.assertTrue(self.write(STOP)["applied"])
+        self.assertEqual([x[0][0].split("/",3)[-1] for x in self.b.client.sent],["function/invoke","properties/write"])
+    def test_standby_no_cleanup_without_fresh_model(self):
+        self.arm();self.report({"autoModel":8,"inputLimit":0,"outputLimit":0})
+        def hook(c,base,tail,body):
+            if tail=="function/invoke":
+                c.emit(base+"/"+tail+"/reply",{"messageId":body["messageId"],"success":1})
+                c.emit(base+"/properties/report",{"properties":{"autoModel":8,"inputLimit":1200,"outputLimit":1200}})
+        self.b.client.on_command=hook
+        with patch.object(m,"WRITE_TIMEOUT",.035),self.assertRaises(m.RequestError) as e:self.write(STOP)
+        self.assertEqual(e.exception.status,504)
+        self.assertFalse(any(x[0][0].endswith("properties/write") for x in self.b.client.sent))
+    def test_standby_ack_without_zero_power_not_success(self):
+        self.arm()
+        def hook(c,base,tail,body):
+            if tail=="function/invoke":
+                c.emit(base+"/"+tail+"/reply",{"messageId":body["messageId"],"success":1})
+                c.emit(base+"/properties/report",{"properties":{"autoModel":0,"inputLimit":0,"outputLimit":0,"gridInputPower":1198,"outputHomePower":0}})
+        self.b.client.on_command=hook
+        with patch.object(m,"WRITE_TIMEOUT",.035),self.assertRaises(m.RequestError) as e:self.write(STOP)
+        self.assertEqual(e.exception.status,504)
+    def test_cleanup_negative_reply_is_failure(self):
+        self.arm()
+        def hook(c,base,tail,body):
+            if tail=="function/invoke":
+                c.emit(base+"/properties/report",{"properties":{"autoModel":0,"inputLimit":1200,"outputLimit":1200,"gridInputPower":1198,"outputHomePower":0}})
+            elif tail=="properties/write":
+                c.emit(base+"/"+tail+"/reply",{"messageId":body["messageId"],"success":0})
+        self.b.client.on_command=hook
+        with self.assertRaises(m.RequestError) as e:self.write(STOP)
+        self.assertEqual(e.exception.status,502)
+    def test_settings_readback(self):
+        self.arm();self.b.client.response=None
+        self.assertTrue(self.write({"minSoc":150})["applied"])
+    def test_direction_facade_derived_diagnostic_raw(self):
+        d=self.b.find("hyper01")
+        self.report({"acMode":1,"outputHomePower":186,"gridInputPower":0})
+        self.assertEqual(self.b.http_report(d)["properties"]["acMode"],2)
+        self.assertEqual(self.b.report(d)["properties"]["acMode"],1)
+        self.assertEqual(self.b.status()["devices"][0]["effectiveAcMode"],2)
+        self.report({"gridInputPower":200})
+        with self.assertRaises(m.RequestError) as e:self.b.http_report(d)
+        self.assertEqual(e.exception.status,503)
+        self.report({"outputHomePower":0})
+        self.assertEqual(self.b.http_report(d)["properties"]["acMode"],1)
+        self.now+=61;self.report({"outputHomePower":0})
+        with self.assertRaises(m.RequestError):self.b.http_report(d)
+    def test_old_policy_not_restored(self):
+        self.arm(True)
+        path=self.path/"write_policy.json"
+        old=json.loads(path.read_text());old.pop("confirmationVersion");path.write_text(json.dumps(old))
+        self.assertIsNone(m.Bridge(self.path,{}).policy)
+    def test_concurrent_same_route_and_disarm_cancels(self):
+        self.arm();started=threading.Event();results=[]
+        def hook(c,base,tail,body):
+            if tail=="function/invoke":started.set()
+        self.b.client.on_command=hook
+        def run():
+            try:self.write()
+            except m.RequestError as e:results.append(e.status)
+        th=threading.Thread(target=run);th.start()
+        self.assertTrue(started.wait(1))
+        self.rejects(409);self.b.disarm();th.join(1)
+        self.assertEqual(results,[503]);self.assertFalse(th.is_alive())
+    def test_callback_after_http_wait_starts(self):
+        self.arm()
+        def hook(c,base,tail,body):
+            if tail=="function/invoke":
+                threading.Timer(.02,lambda:c.emit(base+"/"+tail+"/reply",{"messageId":body["messageId"],"success":1})).start()
+        self.b.client.on_command=hook
+        self.assertEqual(self.write()["status"],"device_confirmed")
+    def test_late_old_client_callback_rejected(self):
+        old=self.b.client;self.b.on_disconnect(old,None);self.connect(self.b)
+        old.emit("iot/gDa3tb/D1/properties/report",{"properties":{"electricLevel":99}})
+        self.assertFalse(self.b.status()["devices"][0]["online"])
+
     def test_smartmode_validation_unchanged(self):
         self.arm()
         for props in (dict(STOP,smartMode=-1),dict(STOP,smartMode=2),

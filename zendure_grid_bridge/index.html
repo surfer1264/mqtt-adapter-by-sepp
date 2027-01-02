@@ -6,52 +6,75 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,sans-serif}main{max-width:1280px;margin:0 auto;padding:24px}header,.row,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:24px}h1{font-size:27px;margin:0}h1 small{font-size:14px;color:var(--muted)}h2{font-size:19px;margin:0 0 16px}h3{font-size:16px;margin:16px 0 10px}p{line-height:1.55}.muted,small{color:var(--muted)}nav{display:flex;gap:6px;border-bottom:1px solid var(--border);margin-bottom:20px;overflow:auto}nav button{white-space:nowrap;border:0;border-bottom:3px solid transparent;border-radius:6px 6px 0 0;padding:13px 15px;background:transparent}nav button[aria-selected=true]{border-bottom-color:var(--accent);background:var(--card);color:var(--accent)}button,input,select{font:inherit}button{background:#26333e;color:var(--text);border:1px solid var(--border);border-radius:7px;padding:10px 13px;cursor:pointer}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#152624;font-weight:650}button.danger{color:var(--red)}button:disabled{opacity:.5;cursor:not-allowed}.panel,.metric{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:16px}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.metric b{display:block;font-size:23px;margin-top:8px}.panelhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:12px}.panelhead h2{margin:0}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;min-width:790px}td,th{padding:13px 10px;text-align:left;border-bottom:1px solid var(--border);vertical-align:middle}th{font-size:12px;color:var(--muted);font-weight:550}td strong{display:block}td small{display:block;margin-top:4px}code{font:12px ui-monospace,monospace;overflow-wrap:anywhere}.pill{display:inline-block;font-size:12px;border-radius:5px;padding:5px 8px;background:#354550}.good{color:#92e0bb;background:#254437}.bad{color:var(--warn);background:#493c2e}.power{font-size:21px;font-weight:650}label{display:block;color:var(--muted);margin:12px 0 5px}input:not([type=checkbox]),select{display:block;width:100%;border:1px solid var(--border);border-radius:6px;padding:10px;color:var(--text);background:#16222b}input[type=checkbox]{accent-color:var(--accent);margin-right:8px}.check{display:flex;align-items:center;color:var(--text);margin:11px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}dialog{border:1px solid #495a66;background:var(--card);color:var(--text);border-radius:12px;width:min(640px,95vw);max-height:92vh;padding:22px;overflow:auto}dialog::backdrop{background:#0009}.warning{border-left:3px solid var(--warn);background:#3c342a;padding:12px;color:#ffdfb6}.notice{min-height:22px;margin:8px 0;color:var(--accent)}.notice.error{color:var(--red)}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#151e26;padding:12px;border-radius:7px;max-height:60vh;overflow:auto}.footer{color:var(--muted);font-size:12px;border-top:1px solid var(--border);padding-top:12px}.right{margin-left:auto}.mono{font-family:ui-monospace,monospace}.section[hidden]{display:none}.metrics .metric{margin-bottom:0}.details{display:grid;grid-template-columns:minmax(160px,1fr) 2fr;gap:0}.details div{padding:10px 0;border-bottom:1px solid var(--border)}.details div:nth-child(odd){color:var(--muted)}.network-edit{min-width:750px}.network-edit td{vertical-align:middle}.network-edit input{min-width:142px;font:13px ui-monospace,monospace}.network-edit .actions{gap:7px}.network-edit button{font-size:13px;padding:8px 10px}.net-status{margin:14px 0 0;padding:12px;background:#18242d;border:1px solid var(--border);border-radius:8px}.network-edit td:first-child{min-width:130px}
 .metric .metric-detail{display:block;margin-top:6px;overflow-wrap:anywhere}.metric b.status-ok{color:var(--accent)}.metric b.status-unknown{color:var(--warn)}.metric b.status-ok,.metric b.status-unknown,.metric b.access-value{overflow-wrap:anywhere}
 @media(max-width:750px){main{padding:14px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric b.access-value{font-size:clamp(16px,5vw,21px)}.grid{grid-template-columns:1fr}.panel{padding:13px}.details{grid-template-columns:1fr 1fr}h1{font-size:23px}}
+details summary{cursor:pointer;padding:5px 0;color:var(--text);font-weight:600}.target-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--border)}.target-row code{font-size:14px}.target-row .actions button{font-size:13px;padding:8px 10px}.target-editor{margin-top:12px}.wan-table{min-width:680px}#cloudPreview,#guardDetails{margin:12px 0}.access-jump{margin-top:9px;font-size:12px;padding:5px 8px}
 </style></head>
 <body><main>
-<header><div><h1>Zendure GRID MQTT Bridge <small>0.6.2</small></h1><div class="muted">Lokaler Protokollübersetzer für Zendure GRID · Home Assistant OS</div></div><div class="row"><span id="mqtt" class="pill">MQTT …</span><button id="refresh">Aktualisieren</button></div></header>
-<nav aria-label="Bereiche"><button data-tab="storage" aria-selected="true">Speicher</button><button data-tab="setup" aria-selected="false">Einrichtung</button><button data-tab="backup" aria-selected="false">Sicherung</button><button data-tab="diag" aria-selected="false">Diagnose</button></nav>
+<header><div><h1>Zendure GRID MQTT Bridge <small>0.6.17</small></h1><div class="muted">Lokaler Protokollübersetzer für Zendure GRID · Home Assistant OS</div></div><div class="row"><span id="mqtt" class="pill">MQTT …</span><button id="refresh">Aktualisieren</button></div></header>
+<nav aria-label="Bereiche"><button data-tab="storage" aria-selected="true">Übersicht</button><button data-tab="setup" aria-selected="false">Einrichtung</button><button data-tab="access" aria-selected="false">Cloud-Wartung</button><button data-tab="backup" aria-selected="false">Sicherung</button><button data-tab="diag" aria-selected="false">Diagnose</button></nav>
 <div id="notice" class="notice" role="status"></div>
 <section id="storage" class="section">
-<div class="metrics"><div class="metric"><small>Speicher online</small><b id="online">–</b></div><div class="metric"><small>Vollständige Reports</small><b id="pollSummary">–</b></div><div class="metric"><small>HTTP-Schreibweg</small><b id="writeCount">–</b><small id="policy"></small></div></div>
+<div class="metrics"><div class="metric"><small>Speicher online</small><b id="online">–</b></div><div class="metric"><small>Vollständige Reports</small><b id="pollSummary">–</b></div><div class="metric"><small>HTTP-Schreibweg</small><b id="writeCount">–</b><small id="policy"></small></div><div class="metric"><small>Zendure-Cloud-MQTT</small><b id="cloudOverview" class="access-value">–</b><small id="cloudOverviewDetail" class="metric-detail"></small></div><div class="metric"><small>Hyper-Internetzugriff (FRITZ!Box)</small><b id="wanOverview" class="access-value">–</b><small id="wanOverviewDetail" class="metric-detail"></small></div><div class="metric"><small>Zendure Manager</small><b id="managerOverview" class="access-value">–</b><small id="managerOverviewDetail" class="metric-detail"></small></div></div>
 <div class="panel"><div class="panelhead"><h2>Eingerichtete Speicher</h2><div class="actions"><button id="disarm">Alle auf Nur Lesen</button><button id="arm">Schreibweg freigeben</button><button id="add" class="primary">+ Speicher hinzufügen</button></div></div>
-<div class="scroll"><table><thead><tr><th>Gerät</th><th>Bridge-Adresse</th><th>Report</th><th>SoC</th><th>Schreibweg</th><th>Aktionen</th></tr></thead><tbody id="devices"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>Gerät</th><th>Echte IP / Internet</th><th>Bridge-Adresse</th><th>Report</th><th>SoC</th><th>Schreibweg</th><th>Aktionen</th></tr></thead><tbody id="devices"></tbody></table></div>
 <div class="row" style="margin-top:14px"><button id="copy">Adressen kopieren</button></div></div>
 </section>
 <section id="setup" class="section" hidden>
 <div class="panel"><h2>1. MQTT-Verbindung</h2><p id="broker"></p><p class="muted">Der lokale MQTT-Dienst und seine Zugangsdaten werden automatisch von Home Assistant übernommen. Die Geräte müssen bereits auf diesen Broker eingestellt sein. Die Bridge ändert keine Gerätekonfiguration.</p></div>
 <div class="panel"><h2>2. Hyper übernehmen</h2><p class="muted">Aktuelle MQTT-Meldungen bekannter Hyper-2000-ProductKeys erscheinen hier. Gerät anhand der Seriennummer prüfen und URL-Kurznamen festlegen. Fehlt eine Seriennummer, vom Gerät ablesen und eintragen. Sind keine Reports vorhanden, eine bekannte MQTT-Zuordnung manuell hinzufügen.</p><div id="discovered"></div><button id="manual" class="primary">+ Manuell hinzufügen</button></div>
-<div class="panel"><h2>3. Zendure GRID anbinden</h2><p>Die Adressen unter „Speicher“ in den GRID-Configurator übernehmen. Nur Zendure GRID darf die Leistung regeln. Bei Bedarf den Schreibweg mit der Quell-IP des Controller-Shelly freigeben.</p></div>
+<div class="panel"><h2>3. Zendure GRID anbinden</h2><p>Die Adressen unter „Übersicht“ in den GRID-Configurator übernehmen. Nur Zendure GRID darf die Leistung regeln. Bei Bedarf den Schreibweg mit der Quell-IP des Controller-Shelly freigeben.</p></div>
 </section>
-<section id="backup" class="section" hidden><div class="panel"><h2>Geräte sichern</h2><p>Exportiert die Gerätezuordnungen. Keine Zugangsdaten oder Schreibfreigaben. Eine Gerätesicherung aus 0.5.10 lässt sich übernehmen, soweit sie ausschließlich unterstützte Hyper enthält. Virtuelle Adressen werden dabei nicht übernommen.</p><button id="backupSave" class="primary">Sicherung speichern</button><h3>Wiederherstellen</h3><input id="backupFile" type="file" accept=".json,application/json"><p id="backupPreview" class="muted"></p><button id="restore" disabled>Sicherung übernehmen</button></div><div class="panel"><h2>Vor dem Entfernen</h2><p>GRID-Regelung sicher beenden, „Alle auf Nur Lesen“ wählen und Sicherung speichern. Die Bridge verwaltet keine Firewall-, Cloud- oder Router-Sperren.</p></div></section>
-<section id="diag" class="section" hidden><div class="panel"><h2>Gesamtdiagnose</h2><div id="details" class="details"></div><div class="actions" style="margin-top:16px"><button id="diagRefresh" class="primary">Aktualisieren</button><button id="diagSave">Diagnose speichern</button></div></div><div class="panel"><h2>Rohdaten zur Betriebsrichtung</h2><p class="muted">Originalwerte aus MQTT; die Bridge leitet acMode nicht aus der Leistung ab. Einzelwerte können aus verschiedenen Reports stammen. Alter der Werte wird angezeigt.</p><div id="direction"></div></div><div class="panel"><h2>Abgewiesene Schreibanfragen</h2><div id="writeRejectLast"></div><div class="details" id="writeRejectReasons"></div></div><div class="panel"><h2>Letzte Übertragungen</h2><div id="last"></div></div></section>
-<div class="footer">Keine eigene Regelung · MQTT-Client-Annahme ist keine Ausführungsbestätigung</div></main>
+<section id="access" class="section" hidden>
+<div class="panel"><h2>Zendure Manager</h2><p class="muted">Originale Integration bleibt aktiv. Vor OFF den GRID-Schreibweg sperren. Kein automatischer Wechsel auf smart. Externe Automatisierungen weiterhin separat deaktivieren.</p><div id="managerStatus" class="notice">Noch nicht abgefragt. Bei deaktivierter Option zuerst in der App-Konfiguration freigeben.</div><div class="actions"><button id="managerCheck">Status abfragen</button><button id="managerOff" class="danger" disabled>Manager auf OFF</button></div></div>
+<div class="panel"><h2>Zendure-Cloud-MQTT über HA</h2><p class="muted">Nur bestätigte öffentliche Zendure-MQTT-Ziele und der ermittelte Port. Die Sperre gilt am HA-Host, nicht am Router. Ohne Erneuerung läuft die Regel nach höchstens fünf Minuten aus. Andere Prozesse mit demselben Ziel und Port können betroffen sein.</p><div id="cloudState" class="notice"></div><div id="cloudPreview" class="details"></div><p id="cloudProbeNote" class="muted" role="status"></p><div id="guardDetails" class="details"></div><div class="actions"><button id="cloudCheck">Cloud-Ziele prüfen</button><button id="cloudOn" class="primary" disabled>Cloud-MQTT sperren</button><button id="cloudOff">Cloud-MQTT freigeben</button></div><p id="cloudNote" class="notice" role="status"></p><details class="net-status"><summary><strong>Zendure-Cloud-IP-Adressen verwalten</strong></summary>
+<p class="muted">Automatisch erkannte DNS-Adressen können deaktiviert und wieder zugelassen werden. Manuelle IP-Adressen bleiben gespeichert und werden nur bei aktiver Cloud-MQTT-Sperre gesperrt. Änderungen betreffen ausschließlich den erkannten MQTT-Port. Manuelle Ziele müssen selbst als Zendure-Cloud-Ziele geprüft werden.</p>
+<h3>Automatisch erkannt / deaktiviert</h3><div id="autoTargets"></div>
+<h3>Manuelle Zendure-Cloud-IP-Adressen</h3><div id="manualTargets"></div>
+<div class="target-editor"><label for="manualTargetIp" id="manualTargetLabel">Öffentliche IPv4- oder IPv6-Adresse</label><input id="manualTargetIp" placeholder="z. B. weitere Zendure-Broker-IP" autocomplete="off" spellcheck="false"><div class="actions" style="margin-top:8px"><button id="manualTargetSave" class="primary">+ IP hinzufügen</button><button id="manualTargetCancel" hidden>Abbrechen</button><button id="targetReset" hidden>Ungültige IP-Liste zurücksetzen</button></div></div>
+<p id="targetMessage" class="notice" role="status"></p></details></div>
+<div class="panel"><h2>FRITZ!Box – Internetzugang der Hyper</h2><p class="muted">In der App-Konfiguration optional aktivieren. Benötigt die Home-Assistant-Integration FRITZ!Box Tools. Nur eindeutig zugeordnete reale Hyper mit bestätigter MAC. LAN/MQTT bleiben zugänglich, soweit der Router entsprechend konfiguriert ist. Status laut HA, keine unabhängige Prüfung der Internetverbindung.</p><div class="actions"><button id="wanCheck">Geräte erkennen / Status</button><button id="wanConfirm" disabled>Zuordnung bestätigen</button></div><div class="scroll"><table class="wan-table"><thead><tr><th>Auswahl / Speicher</th><th>Original-IP / MAC</th><th>FRITZ!Box-Gerät</th><th>Internetzugang</th></tr></thead><tbody id="wanRows"></tbody></table></div><p id="wanReadNote" class="muted" role="status"></p><div class="actions"><button id="wanBlock" class="danger" disabled>Ausgewählte Hyper sperren</button><button id="wanAllow" disabled>Ausgewählte Hyper freigeben</button></div><p id="wanNote" class="notice"></p></div>
+</section>
+<section id="backup" class="section" hidden><div class="panel"><h2>Geräte sichern</h2><p>Exportiert die Gerätezuordnungen. Keine Zugangsdaten oder Schreibfreigaben. Eine Gerätesicherung aus 0.5.10 lässt sich übernehmen, soweit sie ausschließlich unterstützte Hyper enthält. Virtuelle Adressen werden dabei nicht übernommen.</p><button id="backupSave" class="primary">Sicherung speichern</button><h3>Wiederherstellen</h3><input id="backupFile" type="file" accept=".json,application/json"><p id="backupPreview" class="muted"></p><button id="restore" disabled>Sicherung übernehmen</button></div><div class="panel"><h2>Vor dem Entfernen</h2><p>GRID-Regelung sicher beenden, „Alle auf Nur Lesen“ wählen und Sicherung speichern. Die eigene Cloud-MQTT-Sperre kann ausdrücklich freigegeben werden; ohne laufende App läuft ihre Kernel-Sperre binnen 5 Minuten aus. FRITZ!Box-Sperren verbleiben im Router.</p></div></section>
+<section id="diag" class="section" hidden><div class="panel"><h2>Gesamtdiagnose</h2><div id="details" class="details"></div><div class="actions" style="margin-top:16px"><button id="diagRefresh" class="primary">Aktualisieren</button><button id="diagSave">Diagnose speichern</button></div></div><div class="panel"><h2>Standby-Aufträge</h2><p class="muted">0-W-Aufträge laufen über mehrere HTTP-Anfragen. Eine ausstehende Bestätigung ist noch kein erfolgreicher Stillstand. Nur ein weiterer freigegebener 0-W-Befehl setzt einen Auftrag fort.</p><div id="standbyJobs" class="details"></div></div><div class="panel"><div class="panelhead"><h2>MQTT-Testmitschnitt</h2><span id="traceActive" class="pill">Aus</span></div><p class="muted">Nur auf Knopfdruck: erfasst HTTP-Reportabfragen (Dauer und Messwertalter), MQTT-Befehle, Antworten, Reports und die Leistungsprüfung nach 20 s (Standby zusätzlich nach 90 s). Zusätzlich werden properties/energy-Meldungen rein lesend erfasst und mit den normalen Leistungsreports verglichen. Diese Werte werden nicht zur Regelung verwendet.</p><div class="actions"><button id="traceStart" class="primary" disabled>Mitschnitt starten</button><button id="traceStop" disabled>Mitschnitt stoppen</button><button id="traceSave" disabled>Mitschnitt speichern</button></div><p id="traceNote" class="notice" role="status"></p><div id="traceSummary" class="details"></div><p class="muted">Begrenzter RAM-Ringpuffer. Nach dem Stoppen bleiben die Daten exportierbar. Vor einem neuen Mitschnitt oder App-Neustart speichern. Der Export enthält keine IPs, Seriennummern oder MQTT-Zugangsdaten.</p><div id="traceEffects"></div></div><div class="panel"><h2>Rohdaten zur Betriebsrichtung</h2><p class="muted">MQTT-Rohwerte mit Alter; acMode für GRID wird separat aus aktuellen eindeutigen Leistungswerten abgeleitet. Unklare Richtung ergibt HTTP 503.</p><div id="direction"></div></div><div class="panel"><h2>Abgewiesene Schreibanfragen</h2><div id="writeRejectLast"></div><div class="details" id="writeRejectReasons"></div></div><div class="panel"><h2>Letzte Übertragungen</h2><div id="last"></div></div></section>
+<div class="footer">Keine eigene Regelung · Schreiben erst nach Broker- und Gerätebestätigung; Standby mit Rückleseprüfung</div></main>
 <dialog id="editDialog"><form id="editForm"><div class="panelhead"><h2 id="editTitle">Speicher</h2><button type="button" class="close">Schließen</button></div><div class="grid"><div><label for="f_name">URL-Kurzname</label><input id="f_name" required pattern="[A-Za-z0-9_-]{1,48}"></div><div><label for="f_label">Anzeigename</label><input id="f_label"></div><div><label for="f_prodkey">ProductKey</label><input id="f_prodkey" required></div><div><label for="f_deviceId">MQTT-Device-ID</label><input id="f_deviceId" required></div><div><label for="f_sn">Seriennummer</label><input id="f_sn" required></div></div><div class="actions" style="margin-top:14px"><button type="button" id="deleteDevice" class="danger">Entfernen</button><button type="submit" class="primary right">Speichern</button></div><div id="editError" class="notice error"></div></form></dialog>
 <dialog id="armDialog"><form id="armForm"><div class="panelhead"><h2>HTTP-Schreibweiterleitung freigeben</h2><button type="button" class="close">Schließen</button></div><p class="warning">Nur Zendure GRID darf regeln. Die Bridge kann keine zweite Regelung erkennen. Eine dauerhafte Freigabe wird nach Neustart und MQTT-Wiederverbindung erst mit aktuellen Reports wieder wirksam. Sie sendet dabei selbst keine Leistungsbefehle.</p><label for="ips">Quell-IP des Controller-Shelly (kommagetrennt)</label><input id="ips" required placeholder="IP der tatsächlich sendenden Steuerung"><h3>Speicher</h3><div id="armList"></div><label class="check"><input type="checkbox" id="persistent"> Freigabe dauerhaft behalten (optional)</label><label class="check"><input type="checkbox" id="exclusive" required> Ich bestätige: nur Zendure GRID regelt.</label><div class="actions"><button type="submit" class="primary right">Schreibweg freigeben</button></div><div id="armError" class="notice error"></div></form></dialog>
 <dialog id="reportDialog"><div class="panelhead"><h2 id="reportTitle">Report</h2><button class="close">Schließen</button></div><pre id="reportData"></pre></dialog>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-let S=null, editIndex=-1, editOriginal={}, editRevision="", armRevision="", backupDoc=null, busy=false;
+let C=null,W=null,M=null,accessBusy=false,targetEdit=null,targetNotice="",managerActionNote="";
+const accessLast={cloud:0,wan:0,manager:0}, accessAttempt={cloud:0,wan:0,manager:0}, accessError={cloud:"",wan:"",manager:""};
+const accessPeriod={cloud:60000,wan:45000,manager:30000};
+const accessEndpoint={cloud:"cloud-inspect",wan:"wan-status",manager:"manager-status"};
+const fresh=k=>!!accessLast[k]&&Date.now()-accessLast[k]<=90000&&!accessError[k];
+const stamp=t=>t?new Date(t).toLocaleTimeString("de-DE"):"—";
+let wanChoice=new Map(), accessDeviceRevision=null;
+let traceBusy=false;
+let S=null, editIndex=-1, editOriginal={}, editRevision="", armRevision="", backupDoc=null, busy=false, noticeSource="";
 const mk=(tag,text,cls)=>{let e=document.createElement(tag);if(text!==undefined)e.textContent=String(text);if(cls)e.className=cls;return e};
 const append=(p,...children)=>{p.append(...children);return p};
 const cell=(row,...content)=>{const td=append(mk("td"),...content);row.append(td);return td};
 const btn=(text,action,cls)=>{let b=mk("button",text,cls);b.type="button";b.onclick=action;return b};
-function notice(text,error=false){$("notice").textContent=text;$("notice").className=error?"notice error":"notice"}
-async function api(path,body){let o={cache:"no-store"};if(body!==undefined)o={...o,method:"POST",headers:{"Content-Type":"application/json","X-ZMB-UI":"1"},body:JSON.stringify(body)};const r=await fetch("./api/"+path,o);const v=await r.json();if(!r.ok||v.error)throw Error(v.error||"HTTP "+r.status);return v}
+function notice(text,error=false,source="action"){noticeSource=source;$("notice").textContent=text;$("notice").className=error?"notice error":"notice"}
+async function api(path,body){let o={cache:"no-store"};if(body!==undefined)o={...o,method:"POST",headers:{"Content-Type":"application/json","X-ZMB-UI":"1"},body:JSON.stringify(body)};const r=await fetch("./api/"+path,o);let v;try{v=await r.json()}catch(e){throw Error("HTTP "+r.status+" · Keine gültige JSON-Antwort von Home Assistant/Bridge")}if(!v||typeof v!=="object"||Array.isArray(v))throw Error("HTTP "+r.status+" · Unerwartete Antwort");if(!r.ok||v.error)throw Error(typeof v.error==="string"?v.error:"HTTP "+r.status);return v}
 function download(name,data){const a=mk("a");const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function deviceConfig(d){let out={};for(const k of ["name","label","prodkey","deviceId","sn"])if(k in d)out[k]=d[k];return out}
 function address(d){return S.host?"http://"+S.host+":"+S.port+"/"+d.name:""}
-async function refresh(){if(busy)return;busy=true;try{S=await api("status");render()}catch(e){S=null;$("mqtt").textContent="Status nicht erreichbar";$("mqtt").className="pill bad";$("online").textContent="—";$("writeCount").textContent="Unbekannt";$("policy").textContent="";$("devices").replaceChildren();notice(e.message,true)}finally{busy=false}}
+async function refresh(force=false){if(busy)return;busy=true;try{S=await api("status");if(accessDeviceRevision!==S.revision){accessDeviceRevision=S.revision;for(const k of Object.keys(accessLast)){accessLast[k]=0;accessAttempt[k]=0}C=W=M=null;wanChoice.clear();managerActionNote=""}render();if(noticeSource==="status")notice("")}catch(e){S=null;for(const k of Object.keys(accessLast)){accessLast[k]=0;accessAttempt[k]=0}$("mqtt").textContent="Status nicht erreichbar";$("mqtt").className="pill bad";$("online").textContent="—";$("writeCount").textContent="Unbekannt";$("policy").textContent="";$("devices").replaceChildren();renderAccess();renderTraceControls(null);$("wanRows").replaceChildren();notice(e.message,true,"status")}finally{busy=false}if(S&&!accessBusy)await pollAccess(force===true)}
 async function action(endpoint,body,message){try{await api(endpoint,body);notice(message);await refresh()}catch(e){notice(e.message,true)}}
 function render(){
+ renderAccess();
+ showWan(W);
  $("mqtt").textContent=S.connected?"MQTT verbunden":"MQTT getrennt";$("mqtt").className="pill "+(S.connected?"good":"bad");
  $("online").textContent=S.devices.filter(d=>d.online).length+" / "+S.devices.length;
  $("writeCount").textContent=S.devices.some(d=>d.armed)?S.devices.filter(d=>d.armed).length+" freigegeben":"Nur Lesen";
  $("policy").textContent=S.persistent?"Dauerhafte Freigabe gespeichert · nur bei aktuellen Reports wirksam":"Freigabe nur für diese Sitzung";
  const poll=S.reportPoll||{};const pollLast=poll.lastCycle?new Date(poll.lastCycle).toLocaleTimeString("de-DE"):"—";
- $("pollSummary").textContent=poll.state==="active"?"getAll / 60 s":poll.state==="waiting"?"Wartet":poll.state==="error"?"Fehler":"Gesperrt";
- let table=$("devices");table.replaceChildren();if(!S.devices.length){let r=mk("tr"),td=mk("td","Noch keine Speicher. Unter Einrichtung erkannte Hyper übernehmen.");td.colSpan=6;r.append(td);table.append(r)}
+ $("pollSummary").textContent=poll.state==="active"?(poll.adaptiveEnabled?"getAll / 60 s":"getAll / 60 s"):poll.state==="waiting"?"Wartet":poll.state==="error"?"Fehler":"Gesperrt";
+ let table=$("devices");table.replaceChildren();if(!S.devices.length){let r=mk("tr"),td=mk("td","Noch keine Speicher. Unter Einrichtung erkannte Hyper übernehmen.");td.colSpan=7;r.append(td);table.append(r)}
  S.devices.forEach((d,i)=>{const r=mk("tr");cell(r,mk("strong",d.label),mk("small",d.name+" · "+d.packCount+(d.packExpected==null?"":" / "+d.packExpected)+" Akkupacks aktuell"),mk("small",d.sn));
+ const wr=wanRow(d);
+ cell(r,mk("code",wr?.ip||"—"),mk("small",wr?wanState(wr):S.access?.wanEnabled?"Nicht bestätigt":"FRITZ!Box-Erkennung aus"));
  cell(r,mk("code",address(d)||"HA-LAN-IP nicht erkannt"));
  cell(r,mk("span",d.online?"Aktuell":"Offline","pill "+(d.online?"good":"bad")),mk("small",d.online?d.age+" s":d.error));
  cell(r,mk("span",d.soc==null?"—":d.soc+" %","power"));cell(r,mk("span",d.armed?"Freigegeben":"Nur Lesen","pill "+(d.armed?"good":"")));
@@ -59,13 +82,163 @@ function render(){
  $("broker").textContent=(S.mqttHost?S.mqttHost+":"+S.mqttPort+" · ":"")+S.message;
  let discovery=$("discovered");discovery.replaceChildren();if(!S.discovered.length)discovery.append(mk("p","Keine weiteren Hyper mit aktuellen Reports erkannt.","muted"));
  S.discovered.forEach(d=>{let row=append(mk("div",undefined,"row"),mk("span","Hyper 2000 · "+d.deviceId+" · "+(d.sn||"Seriennummer fehlt")));row.append(btn("Übernehmen",()=>edit(-1,d)));discovery.append(row)});
- let detail=$("details");detail.replaceChildren();for(const [k,v] of [["Version",S.version],["MQTT-Broker",(S.mqttHost||"Nicht erkannt")+":"+(S.mqttPort||"—")],["Bridge-Adresse",S.host||"Nicht erkannt"],["Geräte-Reports",S.devices.filter(d=>d.online).length+" aktuell"],["Reports insgesamt",S.reports],["getAll-Abfrage",poll.message||"Unbekannt"],["getAll angenommen",poll.accepted??0],["getAll fehlgeschlagen",poll.failed??0],["Letzter getAll-Abfragelauf",pollLast],["Controller-IPs",S.allowedIps.join(", ")||"Keine"],["Dauerhafte Freigabe",S.persistent?"Gespeichert":"Aus"],["HTTP-Schreibweiterleitungen an MQTT",S.published],["Abgewiesene Schreibanfragen",S.rejected]])detail.append(mk("div",k),mk("div",v));
- let direction=$("direction");direction.replaceChildren();for(const d of S.devices){let p=mk("div",undefined,"details");for(const k of ["acMode","outputHomePower","gridInputPower"])p.append(mk("div",k),mk("div",d[k]==null?"—":d[k]+" · "+d.propertyAges[k]+" s alt"));direction.append(mk("h3",d.label),p)}
+ let detail=$("details");detail.replaceChildren();for(const [k,v] of [["Version",S.version],["MQTT-Broker",(S.mqttHost||"Nicht erkannt")+":"+(S.mqttPort||"—")],["Bridge-Adresse",S.host||"Nicht erkannt"],["Geräte-Reports",S.devices.filter(d=>d.online).length+" aktuell"],["Reports insgesamt",S.reports],["getAll-Abfrage",poll.message||"Unbekannt"],["getAll angenommen",poll.accepted??0],["getAll fehlgeschlagen",poll.failed??0],["Bedarfsabfragen",poll.adaptiveEnabled?"Aktiv":"Aus"],["Standby · Gerätequittung früh zurückmelden",S.standbyAckEnabled?"Aktiv":"Aus"],["Zusätzliche getAll angenommen",poll.adaptiveAccepted??0],["Zusätzliche getAll fehlgeschlagen",poll.adaptiveFailed??0],["Letzter getAll-Abfragelauf",pollLast],["Controller-IPs",S.allowedIps.join(", ")||"Keine"],["Dauerhafte Freigabe",S.persistent?"Gespeichert":"Aus"],["MQTT-Schreibbefehle gesendet",S.published],["HTTP-Schreibvorgänge bestätigt",S.confirmed??0],["HTTP-Bestätigung noch offen / fehlgeschlagen",S.confirmationFailed??0],["Offene Leistungsbestätigungen",S.activePending??0],["Laufende Schreibvorgänge",S.pending??0],["Abgewiesene Schreibanfragen",S.rejected]])detail.append(mk("div",k),mk("div",v));
+ const jobs=$("standbyJobs");jobs.replaceChildren();const phases={start:"Start",prepare_limits:"Warte auf aktuelle gespeicherte Limits",await_pre_zero:"Limits vor Abschalten auf 0 angefordert",await_mode:"Warte auf autoModel und Limits",await_zero:"Limits auf 0 angefordert · warte auf Stillstand",complete:"Standby bestätigt",failed:"Fehlgeschlagen · Gerätezustand prüfen",expired:"Zeitlimit überschritten · Gerätezustand prüfen"};
+ for(const d of S.devices){const job=d.standby;jobs.append(mk("div",d.label),mk("div",job?(job.ackPending?"Aus-Befehl quittiert · realer Stillstand noch offen":phases[job.phase]||"Unbekannt")+" · "+job.commands+" MQTT-Befehle · "+job.elapsedS+" s":"Kein Auftrag"));}if(!S.devices.length)jobs.append(mk("div","Keine Speicher zugeordnet"));
+ const tr=S.trace||{};renderTraceControls(S.trace);
+ let ts=$("traceSummary");ts.replaceChildren();
+ for(const [k,v] of [["Beginn",tr.started?new Date(tr.started).toLocaleString("de-DE"):"—"],["Ende",tr.stopped?new Date(tr.stopped).toLocaleString("de-DE"):"—"],["Aufgezeichnete Ereignisse",(tr.events??0)+" / "+(tr.capacity??0)],["Älteste Aufzeichnung",tr.oldest?new Date(tr.oldest).toLocaleString("de-DE"):"—"],["Überschriebene Ereignisse",tr.dropped??0],["Energie-Topic-Abonnements",(tr.energySubscriptions??0)+" / "+(tr.energySubscriptionsTotal??3)],["properties/energy · Meldungen",tr.energyMessages??0],["davon mit numerischen Leistungsfeldern",tr.energyPowerMessages??0],["davon ohne bekannte Leistungsfelder",tr.energyNoPowerMessages??0],["Normale MQTT-Leistungsmeldungen",tr.regularPowerMessages??0],["Leistungsmeldungen in getAll-Antworten",tr.readReplyPowerMessages??0],["Zusätzliche getAll-Bedarfsabfragen",tr.adaptiveReads??0],["Bedarfsabfragen fehlgeschlagen",tr.adaptiveReadErrors??0],["HTTP-Reportabfragen",tr.httpReads??0],["HTTP-Reportabfragen fehlgeschlagen",tr.httpReadErrors??0],["HTTP-Report · Ø Serverzeit",tr.httpReadMeanMs==null?"—":tr.httpReadMeanMs+" ms"],["HTTP-Report · längste Serverzeit",tr.httpReadMaxMs==null?"—":tr.httpReadMaxMs+" ms"],["HTTP-Report · ältester Leistungswert",tr.httpReadMaxPowerAgeS==null?"—":tr.httpReadMaxPowerAgeS+" s"],["Gerätequittungen",tr.replies??0],["Quittungen nach HTTP-Antwort",tr.lateReplies??0],["Fortgesetzte Leistungsbestätigungen",tr.activeResumes??0],["Aktive Befehle ohne zusätzliche getAll-Abfrage",tr.activeReadSkipped??0],["getAll bei ausbleibender Bestätigung",tr.activeReadFallback??0],["Standby · Schnellpfad bei bestätigten Null-Limits",tr.standbyFastPreflight??0],["Standby · quittiert, Stillstand offen",tr.standbyAckPending??0],["Standby · nachträglich real bestätigt",tr.standbyObserved??0],["Standby · schnelle Rückmeldung noch offen",tr.standbyQuickPending??0],["Erste passende Leistungsmeldungen",tr.firstPowerMatches??0],["Beobachtete Fremd-/unbekannte Befehle",tr.unknownCommands??0],["Beobachtete MQTT-Schreibtopics",(tr.commandSubscriptions??0)+" / "+(tr.commandSubscriptionsTotal??0)],["Offene Leistungsprüfungen",tr.pendingEffects??0],["Leistung passend",tr.checksMatched??0],["Leistung abweichend",tr.checksDeviated??0],["Prüfung nicht eindeutig",tr.checksUnclear??0],["Abgelöste Sollwerte",tr.superseded??0],["Aufzeichnungsfehler",tr.errors??0]])ts.append(mk("div",k),mk("div",v));
+ let te=$("traceEffects");te.replaceChildren();const outcomes={matches:"Leistung passend",deviation:"Leistung abweichend",no_fresh_power:"Keine frischen Leistungsdaten",possible_other_command:"Nicht eindeutig: weiterer Befehl beobachtet"};
+ for(const d of tr.hasCapture||tr.active?S.devices:[]){let e=d.traceEffect;te.append(mk("h3",d.label+" · "+(d.traceDevice||"—")));if(!e){te.append(mk("p","Noch keine abgeschlossene Leistungsprüfung.","muted"));continue}
+ let v=e.values||{},target=e.target||[];te.append(mk("p",(outcomes[e.result]||"Unbekannt")+" · "+e.checkAfterS+" s",e.result==="matches"?"good":"warning"),mk("p","Soll Laden / Entladen: "+(target[0]??"—")+" / "+(target[1]??"—")+" W · Ist: "+(v.gridInputPower??"—")+" / "+(v.outputHomePower??"—")+" W","muted"))}
+ let direction=$("direction");direction.replaceChildren();for(const d of S.devices){let p=mk("div",undefined,"details");for(const k of ["acMode","outputHomePower","gridInputPower","autoModel","inputLimit","outputLimit"])p.append(mk("div",k),mk("div",d[k]==null?"—":d[k]+" · "+d.propertyAges[k]+" s alt"));p.append(mk("div","acMode für GRID"),mk("div",(d.effectiveAcMode??"—")+" · "+(d.directionReason||"Unbekannt")));direction.append(mk("h3",d.label),p)}
  const rejected=S.writeRejections||{},recent=rejected.last;
  let rejections=$("writeRejectLast"),reasonList=$("writeRejectReasons");rejections.replaceChildren();reasonList.replaceChildren();
  if(recent){rejections.append(mk("p",recent.message+" · HTTP "+recent.httpStatus,"warning"),mk("p","Quelle: "+(recent.sourceIp||"Unbekannt")+" · Speicher: "+(recent.device||"Nicht zugeordnet")+" · "+new Date(recent.time).toLocaleString("de-DE"),"muted"));for(const item of rejected.reasons||[])reasonList.append(mk("div",item.message),mk("div",String(item.count)))}else rejections.append(mk("p","Seit dem Start keine abgewiesene HTTP-Schreibanfrage.","muted"));
  let last=$("last");last.replaceChildren();for(const d of S.devices){if(d.last)last.append(mk("h3",d.label),mk("pre",JSON.stringify(d.last,null,2)))}if(!last.children.length)last.append(mk("p","Noch keine HTTP-Schreibanforderung weitergeleitet.","muted"));
 }
+function accessMetric(id,value,detail,tone=""){
+ $(id).textContent=value;$(id).className="access-value"+(tone?" "+tone:"");$(id+"Detail").textContent=detail;
+}
+function wanRow(d){if(!S?.access?.wanEnabled||!fresh("wan")||!W?.revision)return null;
+ const matches=(W.rows||[]).filter(r=>r.name===d.name&&r.sn===d.sn);return matches.length===1&&matches[0].confirmed===true?matches[0]:null}
+function wanState(r){return r.confirmed!==true?"Zuordnung offen":r.state==="off"?"Internet gesperrt":r.state==="on"?"Internet freigegeben":"Status unbekannt"}
+function renderAccessOverview(){
+ const a=S?.access||{},g=a.guard||{},c=(v,d,t)=>accessMetric("cloudOverview",v,d,t),w=(v,d,t)=>accessMetric("wanOverview",v,d,t),m=(v,d,t)=>accessMetric("managerOverview",v,d,t);
+ if(!S){for(const f of [c,w,m])f("Unbekannt","Bridge-Status nicht erreichbar","status-unknown");return}
+ if(g.state==="active"&&g.desired===true)c("Gesperrt","Über HA · Stand "+stamp(g.updated*1000),"status-ok");
+ else if(g.state==="off"&&g.desired===false)c("Eigene Sperre aus",a.cloudEnabled?"Keine eigene GRID-Sperre":"Option aus");
+ else if(g.state==="pending")c("Prüfung läuft","Sperre noch nicht bestätigt","status-unknown");
+ else c(a.cloudEnabled||g.desired?"Unbekannt":"Option aus",g.message||"Sperrstatus nicht bestätigt","status-unknown");
+ if(!a.wanEnabled)w("Option aus","FRITZ!Box-Erkennung deaktiviert");
+ else if(!S.devices.length)w("Keine Hyper","Keine zugeordneten Speicher");
+ else if(!fresh("wan")||!W?.revision)w("Unbekannt",accessError.wan||"Noch keine aktuelle Rückmeldung","status-unknown");
+ else {let free=0,blocked=0;for(const d of S.devices){const r=wanRow(d);if(r?.state==="on")free++;if(r?.state==="off")blocked++}const unknown=S.devices.length-free-blocked;
+ if(unknown)w("Unbekannt",free+" frei · "+blocked+" gesperrt · "+unknown+" unbekannt","status-unknown");
+ else if(blocked===S.devices.length)w("Alle gesperrt",blocked+" / "+S.devices.length+" · laut HA · "+stamp(accessLast.wan),"status-ok");
+ else if(free===S.devices.length)w("Alle frei",free+" / "+S.devices.length+" · laut HA · "+stamp(accessLast.wan));
+ else w(blocked+" / "+S.devices.length+" gesperrt",free+" frei · laut HA · "+stamp(accessLast.wan));}
+ if(!a.managerEnabled)m("Option aus","Manager-Zugriff deaktiviert");
+ else if(!fresh("manager")||!M)m("Unbekannt",accessError.manager||"Noch keine aktuelle Rückmeldung","status-unknown");
+ else m(M.mode==="off"?"OFF":M.mode,M.off?"Regelung aus · "+stamp(accessLast.manager):"Manager nicht OFF · "+stamp(accessLast.manager),M.off?"status-ok":"status-unknown");
+}
+function renderAccess(){
+ const a=S?.access||{},g=a.guard||{},p=g.targetPolicy||{};
+ renderAccessOverview();
+ $("cloudState").textContent=(!a.cloudEnabled?"Cloud-Option AUS · ":"")+(g.message||"Status unbekannt");
+ const gp=$("guardDetails");gp.replaceChildren();
+ const gs={off:"Aus",active:"Aktiv (letzte Prüfung)",pending:"Prüfung läuft",error:"Nicht bestätigt / Störung"};
+ for(const [k,v] of [["Zendure-Cloud-MQTT-Sperre",gs[g.state]||"Unbekannt"],["Gespeicherte Einstellung",g.desired?"EIN · automatische Erneuerung":g.desired===false?"AUS":"—"],["Gesperrte Zendure-Cloud-IP-Adressen",(g.addresses||[]).join(", ")||"—"],["Firewall-Treffer (Zendure-Cloud-MQTT)",g.packets??"—"],["Letzte Prüfung",stamp(g.updated*1000)],["Status",g.message||"—"]])gp.append(mk("div",k),mk("div",v));
+ const v=$("cloudPreview");v.replaceChildren();const r=C;
+ if(r&&a.cloudEnabled){
+ for(const [k,x] of [["Gespeicherter Zendure-Cloud-MQTT-Broker",(r.host||"—")+":"+(r.port??"—")],["DNS-Zieladressen",(r.dnsAddresses||[]).join(", ")||"Nicht aufgelöst"],["Vorgesehene Sperrziele",(r.addresses||[]).join(", ")||"Keine"],["Bestehende TCP-Verbindungen",(r.observed??"—")+(r.preventive?" · vorbeugende Sperre möglich":" (HA-Hostnetzwerk)")],["Lokale Hyper-Reports",r.localFresh?"Alle aktuell":"Nicht alle aktuell"],["ZHA-Gerätezuordnung",r.allHyper?"Nur die bestätigten Hyper":"Nicht eindeutig / weitere Geräte"],["Firewall-Trockenprüfung",r.precheck?"Bestanden":g.desired?"Sperre bereits angefordert":"Nicht bestanden / nicht freigegeben"]])v.append(mk("div",k),mk("div",x));
+ if(r.localReportCheck){v.append(mk("div","Report-Prüfgrenze"),mk("div",r.localReportCheck.maxAgeSeconds+" s"));for(const row of r.localReportCheck.rows||[])v.append(mk("div",row.label||row.name),mk("div",(row.age==null?"kein Report":row.age+" s alt")+" · "+row.reason,row.ready?"":"warning"))}
+ for(const c of r.connections||[])v.append(mk("div","TCP-Ziel "+c.ip),mk("div",c.established+" verbunden"));
+ }
+ $("cloudProbeNote").textContent=!a.cloudEnabled?"Cloud-Option in der App-Konfiguration aktivieren.":accessError.cloud?"Diagnose nicht aktuell: "+accessError.cloud:r?(fresh("cloud")&&r.policyRevision===p.revision?"":"Veraltete Diagnose · ")+r.reason+" · Stand: "+stamp(accessLast.cloud):"Cloud-Diagnose noch nicht verfügbar.";
+ $("cloudCheck").disabled=!a.cloudEnabled||accessBusy;
+ $("cloudOn").disabled=!a.cloudEnabled||!fresh("cloud")||!r?.ready||r.policyRevision!==p.revision||g.desired||accessBusy;
+ $("cloudOff").disabled=accessBusy||(!a.cloudEnabled&&!g.desired);
+ renderTargets(g);
+ $("wanCheck").disabled=!a.wanEnabled||accessBusy;
+ const wanReady=a.wanEnabled&&fresh("wan")&&!!W?.revision;
+ $("wanConfirm").disabled=!wanReady||accessBusy||!W?.rows?.length||W.rows.some(r=>!r.mac)||W.rows.every(r=>r.confirmed)||new Set(W.rows.map(r=>r.mac)).size!==W.rows.length;
+ $("wanBlock").disabled=!wanReady||accessBusy||!W?.rows?.some(r=>r.ready);
+ $("wanAllow").disabled=$("wanBlock").disabled;
+ $("wanReadNote").textContent=!a.wanEnabled?"FRITZ!Box-Option in der App-Konfiguration aktivieren.":accessError.wan?"Status nicht bestätigt: "+accessError.wan:W?(fresh("wan")&&W.revision?"":"Nicht bestätigter / veralteter Status · ")+(W.allReady?"Alle Zuordnungen bestätigt.":"Zuordnungen prüfen.")+" · Stand: "+stamp(accessLast.wan):"Noch keine Statusabfrage.";
+ $("managerCheck").disabled=!a.managerEnabled||accessBusy;
+ $("managerOff").disabled=!a.managerEnabled||!fresh("manager")||!M||M.off||accessBusy||S.devices.some(d=>d.armed)||S.persistent||S.pending>0;
+ $("managerStatus").textContent=!a.managerEnabled?"Manager-Zugriff in der App-Konfiguration aktivieren.":accessError.manager?"Status unbekannt: "+accessError.manager:M?(fresh("manager")?"":"Veraltet · ")+"Betriebsmodus: "+M.mode+" · Stand: "+stamp(accessLast.manager)+(managerActionNote?" · Letzte Aktion: "+managerActionNote:""):"Noch keine Statusabfrage.";
+}
+function targetEditable(g){return !!(S?.access?.cloudEnabled&&!accessBusy&&g?.targetPolicy?.revision)}
+function acceptAccess(k,r){accessLast[k]=Date.now();accessError[k]="";if(k==="cloud")showCloud(r);if(k==="wan")showWan(r);if(k==="manager")showManager(r)}
+async function readAccess(k){
+ accessAttempt[k]=Date.now();
+ try{const r=await api(accessEndpoint[k],{});acceptAccess(k,r)}catch(e){accessError[k]=e.message;if(k==="wan")showWan(W); }
+}
+async function pollAccess(force=false){
+ if(!S||accessBusy)return;const keys=Object.keys(accessPeriod).filter(k=>S.access?.[k+"Enabled"]&&(force||Date.now()-accessAttempt[k]>=(accessError[k]?20000:accessPeriod[k])));
+ if(!keys.length)return;accessBusy=true;renderAccess();
+ try{for(const k of keys){if(!S?.access?.[k+"Enabled"])continue;await readAccess(k)}}finally{accessBusy=false;if(S)render()}
+}
+async function accessCall(path,body,k,onSuccess,fail,recheck=false){
+ if(accessBusy)return;accessBusy=true;const note=k==="cloud"?"cloudNote":k==="wan"?"wanNote":null;if(S)renderAccess();
+ try{const r=await api(path,body);accessAttempt[k]=Date.now();if(onSuccess)onSuccess(r);if(!recheck)acceptAccess(k,r);else{accessLast[k]=0;C=null;if(S?.access?.cloudEnabled)await readAccess(k)}await refresh()}
+ catch(e){accessError[k]=e.message;if(fail)fail(e.message);else if(note)$(note).textContent=e.message;notice(e.message,true)}
+ finally{accessBusy=false;if(S)render()}
+}
+function showCloud(r){C=r}
+$("cloudCheck").onclick=()=>accessCall("cloud-inspect",{},"cloud",null);
+$("cloudOn").onclick=()=>{if(!$("cloudOn").disabled&&confirm("Bestätigte Zendure-MQTT-Ziele am HA-Host sperren?\n"+C.host+":"+C.port+"\n"+C.addresses.join(", ")))accessCall("cloud-guard-on",{confirm:true,revision:C.revision},"cloud",r=>{$("cloudNote").textContent=r.message},null,true)};
+$("cloudOff").onclick=()=>{if(!$("cloudOff").disabled&&confirm("Nur die eigene GRID-Cloud-Sperre freigeben?"))accessCall("cloud-guard-off",{confirm:true},"cloud",r=>{$("cloudNote").textContent=r.message},null,true)};
+function showWan(r){
+ W=r;const table=$("wanRows");table.replaceChildren();
+ if(!S?.access?.wanEnabled)return;
+ for(const d of r?.rows||[]){const c=mk("input");c.type="checkbox";c.value=d.name;const key=d.name+"|"+d.mac+"|"+d.sn;c.checked=d.ready&&(wanChoice.has(key)?wanChoice.get(key):true);c.disabled=!d.ready||!fresh("wan")||!r.revision||accessBusy;c.onchange=()=>wanChoice.set(key,c.checked);
+ const tr=mk("tr");cell(tr,append(mk("label",undefined,"check"),c,mk("strong",d.label)),mk("small",d.sn||""));cell(tr,mk("code",d.ip||"—"),mk("small",d.mac||"—"));cell(tr,mk("span",d.routerName||"Nicht erkannt"),mk("small",d.entity||""));cell(tr,mk("span",fresh("wan")&&r.revision?wanState(d):"Nicht aktuell","pill "+(fresh("wan")&&r.revision&&d.confirmed&&d.state==="off"?"good":"bad")),mk("small",d.reason||""));table.append(tr)}
+ }
+$("wanCheck").onclick=()=>accessCall("wan-status",{},"wan",null);
+$("wanConfirm").onclick=()=>{if(!$("wanConfirm").disabled&&confirm("Angezeigte reale Hyper und Hardware-MACs eindeutig zuordnen?"))accessCall("wan-confirm",{confirm:true,revision:W.revision},"wan",r=>{$("wanNote").textContent=r.message||"Zuordnungen gespeichert."})};
+function wanSet(allow){if(!W||$("wanBlock").disabled)return;const selected=Array.from($("wanRows").querySelectorAll("input:checked"),x=>x.value);if(!selected.length){$("wanNote").textContent="Bitte Hyper auswählen.";return}if(confirm("Internetzugang der ausgewählten Hyper "+(allow?"freigeben":"sperren")+"?"))accessCall("wan-set",{confirm:true,allow,names:selected,revision:W.revision},"wan",r=>{$("wanNote").textContent=r.message||"Status aktualisiert."})}
+$("wanBlock").onclick=()=>wanSet(false);$("wanAllow").onclick=()=>wanSet(true);
+function showManager(r){M=r}
+$("managerCheck").onclick=()=>accessCall("manager-status",{},"manager",null);
+$("managerOff").onclick=()=>{if(!$("managerOff").disabled&&confirm("Zendure Manager auf OFF setzen? Das kann alle Hyper einmalig stoppen. Keine automatische Rückkehr auf smart."))accessCall("manager-off",{confirm:true,mode:M.mode},"manager",r=>{managerActionNote=r.message||""})};
+function renderTargets(g){
+ const p={manual:[],excluded:[],dnsAddresses:[],...(g.targetPolicy||{})};
+ const canEdit=targetEditable(g);
+ const auto=$("autoTargets"),manual=$("manualTargets");
+ auto.replaceChildren();manual.replaceChildren();
+ const dns=(g.desired&&p.dnsAddresses?.length?p.dnsAddresses:(fresh("cloud")?C?.dnsAddresses:[]))||[];
+ const list=[...new Set([...dns,...p.excluded])].sort();
+ const row=(ip,status,buttons)=>append(mk("div",undefined,"target-row"),append(mk("div"),mk("code",ip),mk("div",status,"muted")),append(mk("div",undefined,"actions"),...buttons));
+ const control=(label,fn)=>{const b=btn(label,fn);b.disabled=!canEdit||!!p.error;return b};
+ for(const ip of list){
+  const excluded=p.excluded.includes(ip),alsoManual=p.manual.includes(ip);
+  const state=excluded?"Deaktiviert":alsoManual?"Automatisch · auch manuell":"Automatisch erkannt";
+  const actual=g.addresses?.includes(ip)?" · zuletzt gesperrt":"";
+  const toggle=control(excluded?"Wieder zulassen":"Deaktivieren",()=>saveTargetPolicy(p,{manual:p.manual,excluded:excluded?p.excluded.filter(x=>x!==ip):[...p.excluded,ip]},(excluded?"Automatische IP wieder zulassen: ":"Automatische IP deaktivieren: ")+ip));
+  if(alsoManual){toggle.disabled=true;toggle.title="Zuerst den manuellen Eintrag entfernen."}
+  auto.append(row(ip,state+actual,[toggle]));
+ }
+ if(!list.length)auto.append(mk("p","Noch keine DNS-Adresse erkannt. Oben „Cloud-Ziele prüfen“ wählen.","muted"));
+ for(const ip of p.manual){
+  const edit=control("Bearbeiten",()=>{targetEdit={ip,revision:p.revision};$("manualTargetIp").value=ip;renderTargets(g);$("manualTargetIp").focus()});
+  const remove=control("Entfernen",()=>saveTargetPolicy(p,{manual:p.manual.filter(x=>x!==ip),excluded:p.excluded},"Manuelle IP entfernen: "+ip));
+  manual.append(row(ip,(dns.includes(ip)?"Auch automatisch erkannt":"Manuell hinzugefügt")+(g.addresses?.includes(ip)?" · zuletzt gesperrt":""),[edit,remove]));
+ }
+ if(!p.manual.length)manual.append(mk("p","Keine manuell hinzugefügten IP-Adressen.","muted"));
+ $("manualTargetIp").disabled=!canEdit||!!p.error;
+ $("manualTargetSave").disabled=!canEdit||!!p.error;
+ $("manualTargetSave").textContent=targetEdit?"Änderung speichern":"+ IP hinzufügen";
+ $("manualTargetLabel").textContent=targetEdit?"Manuelle IP bearbeiten: "+targetEdit.ip:"Öffentliche IPv4- oder IPv6-Adresse";
+ $("manualTargetCancel").hidden=!targetEdit;
+ $("targetReset").hidden=!p.error;
+ $("targetReset").disabled=!canEdit;
+ $("targetMessage").textContent=targetNotice||(p.error?"Gespeicherte IP-Liste ungültig. Zurücksetzen bestätigen.":!canEdit&&!accessBusy?"Cloud-MQTT-Sperroption in der App-Konfiguration erlauben.":"");
+}
+function cancelTargetEdit(){
+ targetEdit=null;$("manualTargetIp").value="";renderTargets(S?.access?.guard||{});
+}
+async function saveTargetPolicy(p,policy,description){
+ if(!targetEditable(S?.access?.guard))return;
+ if(!confirm(description+"\n\n"+(S.access.guard.desired?"Aktive Firewall-Ziele werden aktualisiert.":"Liste wird gespeichert; die Sperre bleibt aus.")+"\nNur bestätigte öffentliche Zendure-Cloud-Ziele eintragen. Andere Prozesse mit demselben Ziel und MQTT-Port können ebenfalls betroffen sein."))return;
+ await accessCall("cloud-targets",{confirm:true,revision:p.revision,policy},"cloud",r=>{targetNotice="IP-Verwaltung gespeichert. "+(r.message||"");targetEdit=null;$("manualTargetIp").value=""},m=>{targetNotice=m},true)
+}
+$("manualTargetSave").onclick=()=>{
+ const g=S?.access?.guard,p=g?.targetPolicy;
+ if(!targetEditable(g)||p.error)return;
+ const ip=$("manualTargetIp").value.trim();
+ if(!ip){targetNotice="Bitte eine öffentliche IP-Adresse eintragen.";renderTargets(g);return}
+ if(targetEdit&&targetEdit.revision!==p.revision){targetNotice="IP-Liste wurde geändert. Bearbeitung abbrechen und neu beginnen.";renderTargets(g);return}
+ const manual=targetEdit?p.manual.map(x=>x===targetEdit.ip?ip:x):[...p.manual,ip];
+ return saveTargetPolicy(p,{manual,excluded:p.excluded},targetEdit?"Manuelle IP ändern: "+targetEdit.ip+" → "+ip:"Manuelle IP hinzufügen: "+ip);
+};
+$("manualTargetCancel").onclick=cancelTargetEdit;
+$("targetReset").onclick=()=>{
+ const p=S?.access?.guard?.targetPolicy;if(p?.error)saveTargetPolicy(p,{manual:[],excluded:[]},"Ungültige IP-Liste zurücksetzen (alle DNS-Ziele wieder zulassen)");
+};
+
 async function report(d){$("reportTitle").textContent=d.label+" – Report";$("reportData").textContent="Lade …";$("reportDialog").showModal();try{$("reportData").textContent=JSON.stringify(await api("report/"+encodeURIComponent(d.name)),null,2)}catch(e){$("reportData").textContent=e.message}}
 function edit(index,extra={}){if(!S)return;editIndex=index;editRevision=S.revision;editOriginal=index>=0?deviceConfig(S.devices[index]):deviceConfig(extra);if(index<0){let i=1;while(S.devices.some(d=>d.name.toLowerCase()==="hyper"+String(i).padStart(2,"0")))i++;editOriginal.name="hyper"+String(i).padStart(2,"0");editOriginal.label="Hyper 2000-"+String(i).padStart(2,"0")}$("editTitle").textContent=index>=0?"Speicher bearbeiten":"Speicher hinzufügen";for(const k of ["name","label","prodkey","deviceId","sn"])$("f_"+k).value=editOriginal[k]||"";$("deleteDevice").hidden=index<0;$("editError").textContent="";$("editDialog").showModal()}
 function editList(){if(!S||S.revision!==editRevision)throw Error("Geräteliste geändert; bitte Dialog neu öffnen.");return S.devices.map(deviceConfig)}
@@ -75,10 +248,30 @@ $("arm").onclick=()=>{if(!S)return;armRevision=S.revision;$("ips").value=S.allow
 $("armForm").onsubmit=async e=>{e.preventDefault();try{await api("arm",{revision:armRevision,ips:$("ips").value.split(",").map(x=>x.trim()).filter(Boolean),names:Array.from($("armList").querySelectorAll("input:checked"),x=>x.value),persistent:$("persistent").checked,exclusive:$("exclusive").checked});$("armDialog").close();notice("Schreibweg freigegeben. Kein Befehl gesendet.");await refresh()}catch(e){$("armError").textContent=e.message}};
 $("disarm").onclick=()=>action("disarm",{},"Alle Schreibfreigaben einschließlich der dauerhaften Freigabe gelöscht.");
 $("add").onclick=$("manual").onclick=()=>edit(-1);
-$("refresh").onclick=$("diagRefresh").onclick=refresh;
+$("refresh").onclick=$("diagRefresh").onclick=()=>refresh(true);
 $("copy").onclick=async()=>{if(!S||!S.host)return;try{await navigator.clipboard.writeText(S.devices.map(d=>address(d)).join("\n"));notice("Adressen kopiert.")}catch(e){notice("Kopieren nicht möglich. Adressen in der Tabelle markieren.",true)}};
 $("backupSave").onclick=async()=>{try{download("zendure-grid-geraete.json",await api("backup"))}catch(e){notice(e.message,true)}};
-$("diagSave").onclick=async()=>{try{download("zendure-grid-diagnose.json",await api("diagnostic"))}catch(e){notice(e.message,true)}};
+$("diagSave").onclick=async()=>{try{download("zendure-grid-diagnose.json",await api("diagnostic"));notice("Diagnose zum Download bereitgestellt.")}catch(e){notice(e.message,true)}};
+function renderTraceControls(t){
+ $("traceActive").textContent=!t?"Status unbekannt":t.active?"Aufzeichnung aktiv":t.hasCapture?"Beendet":"Aus";
+ $("traceActive").className="pill "+(!t?"bad":t.active?"good":"");
+ $("traceStart").disabled=traceBusy||!t||!!t.active;
+ $("traceStop").disabled=traceBusy||!t||!t.active;
+ $("traceSave").disabled=traceBusy||!t||!t.hasCapture;
+}
+async function traceAction(start){
+ const tr=S?.trace;if(!tr||traceBusy||(start?tr.active:!tr.active))return;
+ if(start&&tr.hasCapture&&!confirm("Vorherigen Mitschnitt ersetzen? Falls noch benötigt, zuerst speichern."))return;
+ traceBusy=true;renderTraceControls(tr);
+ try{const t=await api(start?"trace-start":"trace-stop",start?{confirm:true,replace:!!tr.hasCapture}:{});
+ if(S)S.trace=t;$("traceNote").textContent=start?"Mitschnitt gestartet.":"Mitschnitt beendet. Daten bleiben zum Speichern erhalten.";
+ await refresh();
+ }catch(e){$("traceNote").textContent=e.message}
+ finally{traceBusy=false;renderTraceControls(S?.trace);if(S)render()}
+}
+$("traceStart").onclick=()=>traceAction(true);
+$("traceStop").onclick=()=>traceAction(false);
+$("traceSave").onclick=async()=>{if($("traceSave").disabled)return;try{const stamp=new Date().toISOString().replace(/[:.]/g,"-");download("zendure-grid-mqtt-testmitschnitt-"+stamp+".json",await api("trace"));notice("Testmitschnitt zum Download bereitgestellt.")}catch(e){notice(e.message,true)}};
 $("backupFile").onchange=async()=>{backupDoc=null;$("restore").disabled=true;try{const f=$("backupFile").files[0];if(!f||f.size>1024*1024)throw Error("Ungültige Dateigröße");const b=JSON.parse(await f.text());if(!["zendure-grid-bridge-config","zendure-mqtt-bridge-config"].includes(b.format)||b.schema!==1||b.credentials!==false||!Array.isArray(b.devices))throw Error("Unbekanntes Sicherungsformat");backupDoc=b;$("backupPreview").textContent=b.devices.length+" Geräte · bestehende Zuordnungen werden ersetzt und Schreibfreigaben gelöscht.";$("restore").disabled=false}catch(e){$("backupPreview").textContent=e.message}};
 $("restore").onclick=async()=>{if(!backupDoc||!confirm("Gerätezuordnungen ersetzen und Schreibfreigabe löschen?"))return;await action("restore",{backup:backupDoc,confirm:true},"Geräte übernommen. Schreibweg gesperrt.")};
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",String(x===b)));document.querySelectorAll(".section").forEach(s=>s.hidden=s.id!==b.dataset.tab)});
