@@ -1,3 +1,15 @@
+Zendure GRID MQTT Bridge 0.7.0 – Offline-Prüfung
+Stand: 02.01.2027
+Basis: 0.6.17. Laufzeitcode unverändert bis auf die Versionsnummer;
+neu sind Dokumentation (DOCS.md, README.md) und die Beschriftung der
+Option standby_ack_enabled (translations/de.yaml).
+Windows, Python 3.14: 213 von 218 Tests bestanden. Die 5 Fehler in
+test_access069.py betreffen os.O_DIRECTORY (nur unter Linux vorhanden),
+nicht den Code der App. DOM-Simulation bestanden.
+Kein Linux-Testlauf, kein HAOS-Build und kein Hardwaretest der 0.7.0.
+
+Historischer Testbericht der 0.6.17:
+------------------------------------------------------------
 Zendure GRID MQTT Bridge 0.6.17 – Offline-Prüfung
 Stand: 01.01.2027
 Basis: 0.6.16 Entwicklerpaket.

@@ -4,7 +4,7 @@ Für alle, die den Code prüfen, weiterentwickeln oder ein Release bauen. Anwend
 
 ## Herkunft und Stand
 
-Entwickelt von Sepp (Sepp2812) als eigenständiger Zweig seiner Zendure MQTT Bridge 0.5.10, zur Weiterentwicklung an Jörg (surfer1264) übergeben. Stand 0.6.17 (01.01.2027), funktional identisch mit 0.6.16; diese wurde offline und in einem Drei-Hyper-Aufbau erprobt ([Praxistest](docs/technik/PRAXISTEST_0.6.16.md), [Reaktionszeiten](docs/technik/REAKTIONSZEIT_0.6.16.md)).
+Entwickelt von Sepp (Sepp2812) als eigenständiger Zweig seiner Zendure MQTT Bridge 0.5.10, zur Weiterentwicklung an Jörg (surfer1264) übergeben. Stand 0.7.0 (02.01.2027), funktional identisch mit 0.6.16; diese wurde offline und in einem Drei-Hyper-Aufbau erprobt ([Praxistest](docs/technik/PRAXISTEST_0.6.16.md), [Reaktionszeiten](docs/technik/REAKTIONSZEIT_0.6.16.md)).
 
 Bewusst **nicht** im Repo: Node-RED-Flows, Controller-/Dashboard-Skripte, persönliche Konfigurationen, echte Gerätekennungen, Zugangsdaten, Backups, Rohmitschnitte. Testdaten und Beispieladressen sind synthetisch.
 

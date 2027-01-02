@@ -4,6 +4,14 @@ Neueste Version oben. Versionen ohne Datum: zwischen den benachbarten Einträgen
 
 Schema für neue Einträge: `## <version> – <JJJJ-MM-TT> – <Kurztitel>`, darunter knapp *Neu*, *Geändert*, *Behoben*, *Hinweis fürs Update* (z. B. neue Sicherheitsversion → Schreibweg neu freigeben) und *Geprüft* (offline / Hardware). Messreihen gehören in die Technik-Datei, nicht hierher.
 
+## 0.7.0 – 2027-01-02 – Neues Benutzerhandbuch, Repository-Release
+
+- **Neu:** Benutzerhandbuch im Reiter *Dokumentation*: Installation über das Repository, Einrichtung, Update, Optionen, Cloud-Wartung, Fehlerbehebung mit allen HTTP-Fehlercodes, Rückweg. Kurzbeschreibung im App-Store überarbeitet.
+- **Neu:** Beschriftung der Option `standby_ack_enabled` in der Konfiguration.
+- **Geändert:** Keine Änderung an Python-Code, Übersetzung, Schutzmechanismen, HTTP-/MQTT-Vertrag oder Optionen gegenüber 0.6.17 – nur Versionsnummer.
+- **Hinweis fürs Update:** Sicherheitsversion 6 unverändert; eine gültige Freigabe aus 0.6.16/0.6.17 bleibt bestehen. Von älteren Versionen: Schreibweg einmal neu freigeben.
+- **Geprüft:** Offline unter Windows 213 von 218 Tests (5 benötigen Linux, siehe Entwicklerhandbuch), DOM-Simulation OK. Kein HAOS-Build oder Hardwaretest der 0.7.0.
+
 ## 0.6.17 – 2027-01-01 – Ausschließlich Anzeigetexte
 
 - „Eigene Sperre freigeben“ heißt „Cloud-MQTT freigeben“; die Aktion entfernt weiterhin ausschließlich die eigene Cloud-MQTT-Sperre der Bridge.
