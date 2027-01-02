@@ -4,7 +4,13 @@ Die App macht Hyper 2000, die lokal an Mosquitto hängen, für den **Zendure-GRI
 
 **Die App regelt nicht selbst.** Sie sendet keine Leistungsbefehle aus eigenem Antrieb. **Sie stoppt auch keine Leistung, wenn sie beendet wird** – der Hyper behält den zuletzt erhaltenen Befehl.
 
-> Experimenteller Stand. Offline geprüft und in einem Drei-Hyper-Aufbau erprobt, aber nicht für jede Firmware und Lastsituation nachgewiesen. Reale Leistung am Speicher immer mitprüfen.
+> **⚠️ Voraussetzung: Hyper auf lokales MQTT umgestellt**
+>
+> Die Hyper 2000 müssen **bereits an den Mosquitto-Broker in Home Assistant senden**. Ab Werk spricht ein Hyper nur mit der Zendure-Cloud; er muss **vorher einmalig** auf den lokalen Broker umgestellt werden. **Das erledigt diese App nicht** – sie hat bewusst weder Bluetooth- noch Cloud-Zugriff.
+>
+> Prüfen: Nach dem Start der App erscheinen die Hyper unter **Einrichtung → Hyper übernehmen**. Taucht dort keiner auf, ist er noch nicht lokal umgestellt.
+
+**Experimenteller Stand.** Offline geprüft und in einem Drei-Hyper-Aufbau erprobt, aber nicht für jede Firmware und Lastsituation nachgewiesen. Reale Leistung am Speicher immer mitprüfen.
 
 ## Die drei Grundregeln
 
@@ -14,7 +20,7 @@ Die App macht Hyper 2000, die lokal an Mosquitto hängen, für den **Zendure-GRI
 
 ## Installation
 
-Voraussetzung: Hyper 2000 sind bereits lokal auf den HA-Mosquitto eingestellt.
+Voraussetzung siehe Kasten oben: Hyper bereits auf lokales MQTT umgestellt.
 
 1. **Mosquitto broker** installieren, starten, **„Beim Start ausführen“ einschalten.** Ohne laufenden Broker meldet die App nur „MQTT-Dienst nicht verfügbar“.
 2. Einstellungen → Apps → App-Store → ⋮ → **Repositories** → `https://github.com/surfer1264/mqtt-adapter-by-sepp` hinzufügen.
@@ -92,6 +98,7 @@ Diese Sperren nicht gleichzeitig von einer anderen App (z. B. der internen Zendu
 
 | Meldung / Symptom | Ursache und Abhilfe |
 | --- | --- |
+| Unter **Einrichtung → Hyper übernehmen** erscheint kein Hyper | Hyper sendet nicht an den HA-Mosquitto (noch nicht auf lokales MQTT umgestellt, siehe Voraussetzung ganz oben) oder Mosquitto läuft nicht. |
 | Log: „MQTT-Dienst nicht verfügbar; neuer Versuch in 30 Sekunden – Grund: …“ | Mosquitto läuft nicht oder ist nicht eingerichtet. Mosquitto starten, „Beim Start ausführen“ an, dann Bridge neu starten. |
 | HTTP 403 „Quell-IP nicht freigegeben“ | Controller sendet von anderer IP als freigegeben. Tatsächliche Quell-IP steht unter Diagnose → Abgewiesene Schreibanfragen. |
 | HTTP 403 „Schreibweg für diesen Speicher nicht freigegeben“ | Speicher in der Freigabe markieren (nach Update/Neustart ggf. erneut). |

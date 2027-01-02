@@ -2,11 +2,18 @@
 
 Home-Assistant-App von **Sepp** (GitHub: Sepp2812), die Hyper 2000 über den lokalen MQTT-Broker für die [Shelly-Zendure-Suite (Zendure GRID)](https://github.com/surfer1264/Zendure-Stuff) erreichbar macht. Reine MQTT/HTTP-Protokollübersetzung, **keine eigene Leistungsregelung**. Entstanden in [Zendure-Stuff #209](https://github.com/surfer1264/Zendure-Stuff/discussions/209).
 
-> **Experimenteller Stand.** Offline geprüft und in einem Drei-Hyper-Aufbau erprobt. Kein Nachweis für jede Firmware und Lastsituation.
+> [!IMPORTANT]
+> **Voraussetzung: Die Hyper 2000 senden bereits an den lokalen MQTT-Broker in Home Assistant.**
+>
+> Ab Werk spricht ein Hyper nur mit der Zendure-Cloud. Er muss **vorher einmalig** auf den Mosquitto-Broker in Home Assistant umgestellt werden. **Das erledigt diese App nicht** – sie hat bewusst weder Bluetooth- noch Cloud-Zugriff.
+>
+> Prüfen: Nach dem Start der App erscheinen die Hyper unter **Einrichtung → Hyper übernehmen**. Taucht dort keiner auf, ist er noch nicht lokal umgestellt.
+
+**Experimenteller Stand.** Offline geprüft und in einem Drei-Hyper-Aufbau erprobt. Kein Nachweis für jede Firmware und Lastsituation.
 
 ## Installation
 
-1. **Mosquitto broker** in HA installieren, starten, „Beim Start ausführen“ an. Hyper 2000 müssen bereits lokal auf diesen Broker eingestellt sein.
+1. **Mosquitto broker** in HA installieren, starten, „Beim Start ausführen“ an.
 2. Einstellungen → Apps → App-Store → ⋮ → **Repositories** → `https://github.com/surfer1264/mqtt-adapter-by-sepp`
 3. **Zendure GRID MQTT Bridge** installieren und starten.
 4. Web-Oberfläche öffnen → **Einrichtung**: Hyper übernehmen, Adressen in den GRID-Configurator eintragen, Schreibweg für die Controller-IP freigeben.
