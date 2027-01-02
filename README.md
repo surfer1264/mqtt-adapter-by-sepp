@@ -7,6 +7,8 @@ Home-Assistant-App von **Sepp** (GitHub: Sepp2812), die Hyper 2000 über den lok
 >
 > Ab Werk spricht ein Hyper nur mit der Zendure-Cloud. Er muss **vorher einmalig** auf den Mosquitto-Broker in Home Assistant umgestellt werden. **Das erledigt diese App nicht** – sie hat bewusst weder Bluetooth- noch Cloud-Zugriff.
 >
+> **So geht's:** Mit der Integration **Zendure-HA** in Home Assistant kann der Hyper auf lokale MQTT-Kommunikation umgestellt werden. Dafür braucht **Home Assistant eine Bluetooth-Verbindung zum Hyper** (Bluetooth im HA-Host oder ein Bluetooth-Proxy in Reichweite).
+>
 > Prüfen: Nach dem Start der App erscheinen die Hyper unter **Einrichtung → Hyper übernehmen**. Taucht dort keiner auf, ist er noch nicht lokal umgestellt.
 
 **Experimenteller Stand.** Offline geprüft und in einem Drei-Hyper-Aufbau erprobt. Kein Nachweis für jede Firmware und Lastsituation.

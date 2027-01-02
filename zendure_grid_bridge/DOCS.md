@@ -8,6 +8,8 @@ Die App macht Hyper 2000, die lokal an Mosquitto hängen, für den **Zendure-GRI
 >
 > Die Hyper 2000 müssen **bereits an den Mosquitto-Broker in Home Assistant senden**. Ab Werk spricht ein Hyper nur mit der Zendure-Cloud; er muss **vorher einmalig** auf den lokalen Broker umgestellt werden. **Das erledigt diese App nicht** – sie hat bewusst weder Bluetooth- noch Cloud-Zugriff.
 >
+> **So geht's:** Mit der Integration **Zendure-HA** in Home Assistant kann der Hyper auf lokale MQTT-Kommunikation umgestellt werden. Dafür braucht **Home Assistant eine Bluetooth-Verbindung zum Hyper** (Bluetooth im HA-Host oder ein Bluetooth-Proxy in Reichweite).
+>
 > Prüfen: Nach dem Start der App erscheinen die Hyper unter **Einrichtung → Hyper übernehmen**. Taucht dort keiner auf, ist er noch nicht lokal umgestellt.
 
 **Experimenteller Stand.** Offline geprüft und in einem Drei-Hyper-Aufbau erprobt, aber nicht für jede Firmware und Lastsituation nachgewiesen. Reale Leistung am Speicher immer mitprüfen.
