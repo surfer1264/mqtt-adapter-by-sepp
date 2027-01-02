@@ -4,6 +4,13 @@ Neueste Version oben. Versionen ohne Datum: zwischen den benachbarten Einträgen
 
 Schema für neue Einträge: `## <version> – <JJJJ-MM-TT> – <Kurztitel>`, darunter knapp *Neu*, *Geändert*, *Behoben*, *Hinweis fürs Update* (z. B. neue Sicherheitsversion → Schreibweg neu freigeben) und *Geprüft* (offline / Hardware). Messreihen gehören in die Technik-Datei, nicht hierher.
 
+## 0.7.1 – 2027-01-02 – Voraussetzung lokales MQTT
+
+- **Geändert:** Benutzerhandbuch beginnt mit einem Kasten zur Voraussetzung: Hyper müssen vorher auf den lokalen MQTT-Broker umgestellt sein – über die Integration Zendure-HA, die dafür eine Bluetooth-Verbindung von Home Assistant zum Hyper braucht. Diese App stellt nicht um.
+- **Neu:** Fehlerbehebung „Kein Hyper unter Einrichtung → Hyper übernehmen“.
+- Keine Änderung am Laufzeitcode außer der Versionsnummer. Sicherheitsversion 6 unverändert.
+- **Geprüft:** DOM-Simulation OK; Python-Tests wie 0.7.0.
+
 ## 0.7.0 – 2027-01-02 – Neues Benutzerhandbuch, Repository-Release
 
 - **Neu:** Benutzerhandbuch im Reiter *Dokumentation*: Installation über das Repository, Einrichtung, Update, Optionen, Cloud-Wartung, Fehlerbehebung mit allen HTTP-Fehlercodes, Rückweg. Kurzbeschreibung im App-Store überarbeitet.

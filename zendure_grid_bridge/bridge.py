@@ -23,7 +23,7 @@ from translator import hyper_command, TranslationError
 from trace_monitor import Trace
 from grid_access import Access
 
-VERSION="0.7.0"
+VERSION="0.7.1"
 INGRESS_IP="172.30.32.2"
 ID=re.compile(r"[A-Za-z0-9_-]{1,128}\Z")
 NAME=re.compile(r"[A-Za-z0-9_-]{1,48}\Z")
