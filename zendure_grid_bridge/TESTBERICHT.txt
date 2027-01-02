@@ -1,3 +1,19 @@
+Zendure GRID MQTT Bridge 0.7.2 – Offline-Prüfung
+Stand: 02.01.2027
+Basis: unverändertes Repository 0.7.1.
+Linux: 225/225 Python-Tests (218 bisherige + 7 neue) bestanden.
+DOM-Simulation bestanden. Neue Regressionstests: Ablauf vor dem
+ersten Steuerbefehl, neue Vorprüfung mit alten/frischen Limits,
+kein Neustart durch Reports oder Wartung, Quell-IP-Schutz,
+Ablauf während eines Auftrags, Vor-Nullsetzung und Geräteablehnung.
+Unveränderte Tests sichern weiterhin Timeouts nach gesendetem Befehl,
+Quittierung und physische Standby-Bestätigung ab.
+Sicherheitsversion 6, Optionen, MQTT-Übersetzung und Regelintervalle
+unverändert. Kein HAOS-Build, kein Hardwaretest, keine live gesendeten
+Befehle. Neuer Firmware-/Praxisnachweis erforderlich.
+
+Historischer Testbericht der 0.7.0:
+------------------------------------------------------------
 Zendure GRID MQTT Bridge 0.7.0 – Offline-Prüfung
 Stand: 02.01.2027
 Basis: 0.6.17. Laufzeitcode unverändert bis auf die Versionsnummer;

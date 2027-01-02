@@ -4,6 +4,13 @@ Neueste Version oben. Versionen ohne Datum: zwischen den benachbarten Einträgen
 
 Schema für neue Einträge: `## <version> – <JJJJ-MM-TT> – <Kurztitel>`, darunter knapp *Neu*, *Geändert*, *Behoben*, *Hinweis fürs Update* (z. B. neue Sicherheitsversion → Schreibweg neu freigeben) und *Geprüft* (offline / Hardware). Messreihen gehören in die Technik-Datei, nicht hierher.
 
+## 0.7.2 – 2027-01-02 – Abgelaufene Standby-Vorprüfung
+
+- **Behoben:** Ein nach 120 s abgelaufener Standby-Auftrag, bei dem noch kein MQTT-Steuerbefehl versucht wurde, blockiert spätere gültige 0-W-Anforderungen nicht mehr dauerhaft. Nur eine neue autorisierte 0-W-Anforderung derselben Quell-IP kann die Vorprüfung ersetzen; alle bisherigen Frische- und Limitprüfungen gelten weiterhin.
+- Bereits versuchte Schreibbefehle, Geräteablehnungen und Timeouts nach einem Schreibversuch bleiben unverändert gesperrt. Keine automatische Wiederholung, keine Hintergrund-Steuerung, keine synthetischen Messwerte.
+- **Hinweis fürs Update:** Sicherheitsversion 6, Optionen und Schnittstellen unverändert; keine neue Konfiguration erforderlich.
+- **Geprüft:** 225 Python-Tests unter Linux, inklusive 7 neuer Regressionstests, und DOM-Simulation bestanden. Noch kein HAOS-Build oder Hardwaretest der 0.7.2. Details: [TECHNIK_0.7.2](../docs/technik/TECHNIK_0.7.2.md).
+
 ## 0.7.1 – 2027-01-02 – Voraussetzung lokales MQTT
 
 - **Geändert:** Benutzerhandbuch beginnt mit einem Kasten zur Voraussetzung: Hyper müssen vorher auf den lokalen MQTT-Broker umgestellt sein – über die Integration Zendure-HA, die dafür eine Bluetooth-Verbindung von Home Assistant zum Hyper braucht. Diese App stellt nicht um.

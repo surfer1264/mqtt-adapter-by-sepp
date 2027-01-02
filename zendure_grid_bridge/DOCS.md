@@ -110,7 +110,7 @@ Diese Sperren nicht gleichzeitig von einer anderen App (z. B. der internen Zendu
 | HTTP 503 „Kein aktueller MQTT-Report“ / „MQTT nicht verbunden“ | Hyper sendet keine Reports oder Broker-Verbindung weg. Hyper online? Mosquitto läuft? |
 | HTTP 503 „Keine eindeutige Betriebsrichtung“ | Lade- und Entladeleistung widersprüchlich oder zeitlich nicht vergleichbar; meist nach wenigen Sekunden vorbei. |
 | HTTP 502 „Hyper meldet success=0“ | Hyper hat den Befehl abgelehnt. |
-| HTTP 504 „Standby noch nicht bestätigt …“ | Aus-Befehl gesendet, Stillstand aber noch nicht durch frische Werte belegt. Nächster 0-W-Befehl setzt fort. Nach 120 s ohne Bestätigung: **realen Gerätezustand prüfen**. |
+| HTTP 504 „Standby noch nicht bestätigt …“ | Vorprüfung oder Zustandsbestätigung noch offen. Nächster autorisierter 0-W-Befehl setzt fort. Ist nur die Vorprüfung nach 120 s abgelaufen, ohne dass ein Steuerbefehl versucht wurde, beginnt die nächste gültige 0-W-Anforderung derselben Quell-IP eine neue Vorprüfung. Nach einem Schreibversuch und Ablauf der Bestätigungsfrist: **realen Gerätezustand prüfen**; keine automatische Wiederholung. |
 
 Ein HTTP 200 mit `applied: null` bestätigt nur die Gerätequittung, **nicht** physische 0 W.
 
