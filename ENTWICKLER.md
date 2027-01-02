@@ -1,52 +1,60 @@
-# Entwicklerhinweise – Zendure GRID MQTT Bridge 0.6.17
+# Entwicklerhandbuch – Zendure GRID MQTT Bridge
 
-Die 0.6.17 ändert gegenüber der 0.6.16 nur zwei UI-Texte und die Versionsnummer. Bedarfsabfragen bleiben aktiv, sofern konfiguriert.
+Für alle, die den Code prüfen, weiterentwickeln oder ein Release bauen. Anwenderdoku: [zendure_grid_bridge/DOCS.md](zendure_grid_bridge/DOCS.md).
 
-## Ziel und Architektur
+## Herkunft und Stand
 
-Protokollübersetzer ohne eigenen Leistungsregler. Ein externer GRID-Controller spricht virtuelle Hyper-HTTP-Endpunkte an; die Bridge übersetzt freigegebene Befehle in lokales MQTT und stellt echte MQTT-Reports als HTTP-Daten bereit. Die Zendure-HA-Integration kann für bestehende Entitäten und Historie aktiv bleiben, ihr Manager muss jedoch für GRID-Regelung auf OFF stehen. Alle weiteren steuernden Automationen müssen deaktiviert sein.
+Entwickelt von Sepp (Sepp2812) als eigenständiger Zweig seiner Zendure MQTT Bridge 0.5.10, zur Weiterentwicklung an Jörg (surfer1264) übergeben. Stand 0.6.17 (01.01.2027), funktional identisch mit 0.6.16; diese wurde offline und in einem Drei-Hyper-Aufbau erprobt ([Praxistest](docs/technik/PRAXISTEST_0.6.16.md), [Reaktionszeiten](docs/technik/REAKTIONSZEIT_0.6.16.md)).
+
+Bewusst **nicht** im Repo: Node-RED-Flows, Controller-/Dashboard-Skripte, persönliche Konfigurationen, echte Gerätekennungen, Zugangsdaten, Backups, Rohmitschnitte. Testdaten und Beispieladressen sind synthetisch.
+
+## Architektur
+
+Protokollübersetzer ohne eigenen Leistungsregler. Der externe GRID-Controller spricht pro Hyper einen virtuellen HTTP-Endpunkt an; die Bridge übersetzt freigegebene Befehle in lokales MQTT und liefert echte MQTT-Reports als HTTP aus.
 
 ```text
-GRID-Controller
-  | HTTP (8091), pro Hyper eigene Route
+GRID-Controller (Shelly)
+  | HTTP :8091, pro Hyper eigene Route (/hyper01/...)
   v
-Facade / Bridge (Identität, Freigabe, Transaktion, Reportcache)
-  | MQTT über lokalen Broker
+Bridge  – Identität, Freigabe, Schreibtransaktion, Reportcache
+  | MQTT über lokalen Mosquitto
   v
 Hyper 2000
 
-HA-Ingress (8791) -> Status, Konfiguration, Diagnose, optionale Sperren
+HA-Ingress :8791 -> Oberfläche: Status, Einrichtung, Diagnose, optionale Sperren
 ```
 
-## Verzeichnis und Einstiegspunkte
+Die Zendure-HA-Integration darf für Entitäten und Historie aktiv bleiben, ihr Manager muss für GRID-Regelung auf OFF stehen.
+
+## Module
 
 | Datei | Zweck |
-|---|---|
-| `bridge.py` | HTTP/MQTT-Kommunikation, Reportcache, Gerätezuordnung, Freigabe, Transaktionen, Abfragen, Startpunkt |
-| `translator.py` | Prüfung und Übersetzung der unterstützten Befehle nach MQTT |
-| `trace_monitor.py` | Begrenzter pseudonymisierter RAM-Mitschnitt mit manueller Start-/Stopp-Steuerung |
-| `grid_access.py`, `access_store.py` | Optionale Zugangskontrollen und Gerätezustände |
-| `cloud_mqtt_guard.py`, `cloud_mqtt_probe.py` | Cloud-MQTT-Sperre und Zielprüfung |
-| `wan_control.py` | Optionale FRITZ!Box-Geräte-Internetkontrolle |
-| `zha_identity.py`, `supervisor_api.py` | Zendure-HA-Zuordnung und Supervisor-Zugriff |
-| `index.html`, `translations/de.yaml` | Bedienoberfläche und Übersetzungen |
-| `config.yaml`, `Dockerfile` | HAOS-App, Optionen, Build-Definition |
-| `tests/` | Python-Regressionsprüfungen und JavaScript-DOM-Simulation |
+| --- | --- |
+| `bridge.py` | Startpunkt. HTTP- und MQTT-Kommunikation, Reportcache, Gerätezuordnung, Freigabe, Schreibtransaktionen, getAll-Abfragen |
+| `translator.py` | Prüft und übersetzt Leistungsbefehle (Laden, Entladen, Standby) nach MQTT |
+| `trace_monitor.py` | Pseudonymisierter RAM-Mitschnitt (manuell starten/stoppen) |
+| `grid_access.py`, `access_store.py` | Zugangskontrolle für Cloud-Wartung, Gerätezustände |
+| `cloud_mqtt_guard.py`, `cloud_mqtt_probe.py` | Cloud-MQTT-Sperre (nftables) und Zielprüfung |
+| `wan_control.py` | FRITZ!Box-Internetsperre über HA FRITZ!Box Tools |
+| `zha_identity.py` | Liest die Zendure-HA-Konfiguration (nur lesend) |
+| `supervisor_api.py` | Lesender Zugriff auf die Supervisor-API |
+| `index.html` | Komplette Oberfläche (eine Datei, kein Build-Schritt) |
+| `config.yaml`, `translations/de.yaml` | App-Definition, Optionen, deren Beschriftung |
+| `Dockerfile` | Image-Definition |
+| `tests/` | Python-Regressionstests, `ui_grid.js` als DOM-Simulation |
 
 ## Schnittstellen
 
-- Gerätepfad z. B. `http://<HA-IP>:8091/hyper01/properties/report`, Steuerung per POST `/hyper01/properties/write`. Die tatsächlich konfigurierten Slugs können abweichen; Zuordnung anhand realer Seriennummer/Produkt-/Geräte-ID.
-- Schreibbefehle nur bei expliziter Freigabe, passendem Quellnetzwerk/Quell-IP, lokalem MQTT-Broker, frischem Report und eindeutiger Route. Nicht berechtigte Befehle nicht weiterleiten.
-- Leistungsübersetzung: unterstützte Automationsmodi Laden, Entladen und Standby; MQTT-Schreiben mit QoS 1 und ohne Retain. Der Geräte-ACK ist nicht gleich der Broker-PUBACK und kein physischer Leistungsnachweis.
-- Neue HTTP-Antwort ab 0.6.16 für einen eng begrenzten, einstufigen Aus-Befehl bei nachgewiesenen Null-Limits: `success: true`, `status: "device_confirmed"`, `applied: null`, `standbyPending: true`. Physischer Stillstand: `status: "state_confirmed"`, `applied: true`. Unklare Vorprüfung und Mehrschritt-Stop bleiben streng; keine bloße Brokerquittung als Gerätebestätigung. Siehe TECHNIK_0.6.16.md.
-- Reportwerte bleiben MQTT-basiert, keine aus Sollwerten erfundene Leistung. Der HTTP-acMode wird aus vergleichbaren tatsächlichen Leistungswerten abgeleitet; widersprüchliche oder zeitlich nicht vergleichbare Werte können HTTP 503 erzeugen.
-- GetAll periodisch alle 60 s plus begrenzte bedarfsabhängige Leseabfragen (Option). Keine eigenständige Leistungsregelung oder aktive Parallelisierung im Controller.
-- `properties/energy` ausschließlich Diagnose, nicht Grundlage der Steuerung.
-- Konfigurationsoption `standby_ack_enabled: false` schaltet auf strengen 0.6.15-HTTP-ACK-Pfad zurück; Freigabeversion 6 bleibt. Standard true für 0.6.16.
+- **Lesen:** `GET /hyper01/properties/report`. **Schreiben:** `POST /hyper01/properties/write` mit `{id, sn, properties}`. Routen werden über Seriennummer, Produkt- und Geräte-ID zugeordnet.
+- **Schreiben nur, wenn** Speicher und Quell-IP freigegeben, Broker lokal, Report frisch, Route eindeutig. Sonst 403/409/503 – nichts wird weitergeleitet.
+- **MQTT-QoS:** Leistungsbefehle QoS 1 mit PUBACK, ohne Retain. getAll-Leseabfragen QoS 0. PUBACK ist keine Gerätequittung, die Gerätequittung kein Nachweis physischer Leistung.
+- **acMode:** Im HTTP-Report seit 0.6.3 aus frischen, zeitlich vergleichbaren Leistungswerten abgeleitet (1 = Laden/Bereitschaft, 2 = Entladen); bei Widerspruch HTTP 503. Der rohe MQTT-Wert bleibt in der Diagnose sichtbar.
+- **Standby-Antworten:** Physischer Stillstand bestätigt → `status: "state_confirmed"`, `applied: true`. Mit `standby_ack_enabled` (ab 0.6.16) bei einstufigem Aus-Befehl mit nachgewiesenen Null-Limits schon nach Gerätequittung → `status: "device_confirmed"`, `applied: null`, `standbyPending: true`. Details: [TECHNIK_0.6.16](docs/technik/TECHNIK_0.6.16.md).
+- **Abfragen:** getAll alle 60 s; mit `adaptive_refresh_enabled` zusätzlich begrenzt bei aktiver Regelung/offenem Standby ([TECHNIK_0.6.14](docs/technik/TECHNIK_0.6.14.md)).
+- `properties/energy` wird nur im Mitschnitt beobachtet, nie zur Steuerung genutzt.
+- **Sicherheitsversion** der Schreibfreigabe (aktuell 6): Wird sie erhöht, verfällt jede gespeicherte Freigabe beim Update absichtlich.
 
-## Offline-Entwicklung
-
-Reproduzierbare lokale Prüfung mit Python 3.12 (wie das Docker-Image) und Node.js. Die Tests verwenden simulierte MQTT-Geräte und lokale HTTP-Loopback-Verbindungen. Es ist weder ein echtes HAOS noch ein MQTT-Broker erforderlich.
+## Tests
 
 ```bash
 cd zendure_grid_bridge
@@ -54,10 +62,35 @@ python -m unittest discover -s tests -v
 node tests/ui_grid.js
 ```
 
-Erwartet: 218 Python-Prüfungen und erfolgreiche DOM-Simulation. Zur Produktion benötigt das vorhandene Dockerfile Python 3.12, paho-mqtt 2.1.0, nftables/iproute2 sowie die HAOS-Supervisor-Umgebung. Kein produktiver Standalone-Betrieb ohne Supervisor aus diesem Paket versprochen. Docker-Build ist in dieser Offline-Prüfung nicht erneut ausgeführt worden. Lizenzen und bestehende Herkunftsnachweise bleiben unverändert.
+Erwartet: 218 Tests OK, DOM-Simulation OK. Kein HAOS und kein Broker nötig – MQTT-Geräte werden simuliert, HTTP läuft über Loopback.
+
+**Unter Windows** scheitern 5 Tests in `test_access069.py` mit `AttributeError: os.O_DIRECTORY` – das Flag gibt es nur unter Linux (`zha_identity.py`). Kein Fehler der App; für den vollständigen Lauf Linux, WSL oder Docker verwenden. Python 3.12 entspricht dem Image.
+
+## Build
+
+Home Assistant baut das Image beim Installieren/Update selbst aus `zendure_grid_bridge/Dockerfile` (Basis `python:3.12-slim`, `paho-mqtt==2.1.0`, `nftables`, `iproute2`). Lokal prüfen:
+
+```bash
+docker build -t zendure-grid-bridge zendure_grid_bridge
+```
+
+Wichtig: **Jedes neue Python-Modul muss in der `COPY`-Zeile des Dockerfile stehen**, sonst startet der Container nicht. Dateien im Repo immer mit LF-Zeilenenden (Git speichert sie so; `core.autocrlf` unter Windows ist unkritisch).
+
+## Release
+
+1. Version an vier Stellen erhöhen: `config.yaml` (`version`), `bridge.py` (`VERSION`), `index.html` (`<small>…</small>` im Kopf), `tests/ui_grid.js` (`version:`).
+2. Eintrag oben in [zendure_grid_bridge/CHANGELOG.md](zendure_grid_bridge/CHANGELOG.md) nach dem dort beschriebenen Schema. Nutzerrelevantes (neue Option, Sicherheitsversion, geänderte Bedienung) zusätzlich in `DOCS.md`.
+3. Neue Optionen in `config.yaml` unter `options` **und** `schema` sowie in `translations/de.yaml`.
+4. Größere technische Entscheidung: `docs/technik/TECHNIK_<version>.md`.
+5. Tests laufen lassen, `TESTBERICHT.txt` aktualisieren, committen, pushen. HA bietet das Update nach „Nach Updates suchen“ an.
 
 ## Weiterentwicklung
 
-- Das jüngste Realergebnis: kein Taktüberspringen und kein HTTP-Schreibfehler mit drei Hyper 2000 bei 6.000 ms im getesteten Fenster.
-- Zeitverhalten der Hyper-Telemetrie und seriellen Controller-Kommunikation ist weiterhin getrennt vom Bridge-HTTP-Server zu betrachten. Mehrere Sollwerte wurden vor abgeschlossener physischer Bestätigung wieder geändert; das ist kein Nachweis einer Fehlsteuerung, aber auch kein Nachweis jeder einzelnen Zielerreichung.
-- Keine Lockerung der Vorprüfung, keine künstliche Telemetrie und keine doppelte Regelung. Weitere Optimierung erst mit konkreten zeitgleichen Controller- und MQTT-Mitschnitten begründen. Abbrüche oder Hardwareprobleme müssen weiterhin sichtbar bleiben.
+- Bei 6.000 ms Controller-Takt im getesteten Fenster keine übersprungenen Takte und keine HTTP-Schreibfehler mit drei Hyper. Der Takt ist eine Einstellung des Controllers, nicht der Bridge.
+- Verzögerung von Gerätequittung, Report und physischer Leistung getrennt betrachten. Mehrere Sollwerte wurden vor abgeschlossener physischer Bestätigung geändert – kein Nachweis einer Fehlsteuerung, aber auch keiner jeder einzelnen Zielerreichung.
+- Keine Lockerung der Vorprüfung, keine künstliche Telemetrie, keine doppelte Regelung. Optimierungen nur mit zeitgleichen Controller- und MQTT-Mitschnitten begründen.
+- Historische Vergleichstest-Anleitungen 0.6.12–0.6.16: [docs/technik/VERGLEICHSTESTS_0.6.12-0.6.16.md](docs/technik/VERGLEICHSTESTS_0.6.12-0.6.16.md).
+
+## Lizenz
+
+Sepp (Sepp2812) hat am 01.01.2027 ausdrücklich zugestimmt, seine Beiträge unter der MIT-Lizenz zur Verfügung zu stellen ([LICENSE](LICENSE), im App-Ordner zusätzlich `LICENSE_SEPP`). Die Lizenzdateien von 3IUN (`LICENSE`) und PalmManiac/Battery SmartFlow AI (`LICENSE_BSFAI`) im App-Ordner bleiben unverändert und müssen bei Weitergabe erhalten bleiben.

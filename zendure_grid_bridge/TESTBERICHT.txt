@@ -42,5 +42,5 @@ Docker-Build, Netzregelgüte, Firewall/FRITZ!Box auf Hardware. Kein
 Nachweis, dass alle 504 verschwinden oder der 4,5-s-Takt eingehalten
 wird. Die 6-s-Taktänderung ist nicht Bestandteil dieses Pakets.
 
-Nachfolgende reale Anwender-Tests sind gesondert in PRAXISTEST_0.6.16.md
+Nachfolgende reale Anwender-Tests sind gesondert in docs/technik/PRAXISTEST_0.6.16.md
 auf Repository-Ebene dokumentiert. Sie ersetzen keine breitere Validierung.

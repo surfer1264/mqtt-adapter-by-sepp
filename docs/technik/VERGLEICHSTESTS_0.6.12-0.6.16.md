@@ -1,3 +1,5 @@
+> **Archiv.** Frühere INSTALLATION.md aus dem 0.6.17-Paket, unverändert aufbewahrt wegen der Vergleichstest-Anleitungen 0.6.12–0.6.16. Aktuelle Installation und Bedienung: [Benutzerhandbuch](../../zendure_grid_bridge/DOCS.md).
+
 # Zendure GRID MQTT Bridge 0.6.17 – Update und Test
 
 ## Update der lokalen 0.6.16 / Neuinstallation

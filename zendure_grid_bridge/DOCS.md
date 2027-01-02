@@ -1,72 +1,113 @@
-# Zendure GRID MQTT Bridge 0.6.17 – Update und Test
+# Zendure GRID MQTT Bridge – Benutzerhandbuch
 
-## Update der lokalen 0.6.16 / Neuinstallation
+Die App macht Hyper 2000, die lokal an Mosquitto hängen, für den **Zendure-GRID-Controller** (Shelly-Zendure-Suite) per HTTP erreichbar. Sie übersetzt nur: Reports vom Hyper → HTTP, freigegebene Leistungsbefehle vom Controller → MQTT.
 
-0.6.17 ist ein reines Textupdate. Keine Controller-Neukonfiguration und kein erneuter Reaktionszeit-Volltest nötig. Sicherheitsversion 6 bleibt unverändert.
+**Die App regelt nicht selbst.** Sie sendet keine Leistungsbefehle aus eigenem Antrieb. **Sie stoppt auch keine Leistung, wenn sie beendet wird** – der Hyper behält den zuletzt erhaltenen Befehl.
 
-1. MQTT-Testmitschnitt und Gerätesicherung speichern. GRID-Regelung zunächst sicher beenden bzw. pausieren und prüfen, dass die tatsächlichen Lade-/Entladeleistungen sicher sind. Bridge-Abschaltung allein stoppt keine Leistung.
-2. In der alten GRID-Bridge „Alle auf Nur Lesen“ klicken und alte GRID-Bridge stoppen. Die separate interne Zendure HA MQTT Bridge nicht parallel starten. Falls sie eine Host-Cloud-Sperre verwaltet, Übergang überwachen: die alte eigene Sperre unabhängig von der neuen, ihre Regel-Lease läuft ohne Erneuerung binnen 5 Minuten aus. Keine fremden Regeln löschen.
-3. ZIP entpacken. Den enthaltenen Ordner **zendure_grid_bridge** in die Samba-Freigabe **addons** kopieren und den alten gleichnamigen lokalen Ordner ersetzen.
-4. HA → Einstellungen → Apps → App-Store → Drei-Punkte-Menü → Nach Updates suchen. Die lokale Zendure GRID MQTT Bridge **0.6.17** aktualisieren. Nicht deinstallieren, damit die Gerätezuordnung erhalten bleibt.
-5. In der App-Konfiguration die drei optionalen Funktionen nach Bedarf aktivieren: `cloud_mqtt_test_enabled`, `wan_control_enabled`, `manager_control_enabled`. Wenn nftables eine Berechtigungsfehlermeldung liefert, Schutzmodus/Berechtigungen prüfen; nicht pauschal andere Sicherheitsfunktionen ausschalten. Für die HA-Core-Aktionen ist der Supervisor-API-Zugriff erforderlich, für Cloud-MQTT die lesbare Zendure-HA-Konfiguration. Jede Funktion erst nach eigener Prüfung aktiv nutzen.
-6. Bridge starten; MQTT verbunden und alle Reports abwarten. Adressen bleiben gleich: HA-IP:8091/hyper01 usw. Sicherheitsversion 6 bleibt unverändert. Wenn der Schreibweg gesperrt ist, die geprüften Geräte und die Controller-IP erneut freigeben; nie eine ungeprüfte gespeicherte Freigabe übernehmen. Nur bei bestätigtem Manager OFF und deaktivierten weiteren Leistungsregelungen.
+> Experimenteller Stand. Offline geprüft und in einem Drei-Hyper-Aufbau erprobt, aber nicht für jede Firmware und Lastsituation nachgewiesen. Reale Leistung am Speicher immer mitprüfen.
 
-## Cloud-Wartung und GRID-Freigabe
+## Die drei Grundregeln
 
-In 0.6.10 zeigt die **Übersicht** die bestätigte eigene Cloud-MQTT-Sperre, den FRITZ!Box-Status und den Manager-Modus. Bei aktivierten Optionen erfolgen automatische lesende Statusabfragen (Cloud 60 s, FRITZ!Box 45 s, Manager 30 s bei geöffneter Oberfläche; zusätzliche manuelle Abfrage möglich). Unbekannte oder veraltete Zustände werden gekennzeichnet. Die IP-Verwaltung im Bereich Cloud-Wartung ist aufklappbar. Die Bridge führt durch diese Anzeige keine automatischen Schaltbefehle aus.
+1. **Nur eine Regelung.** Zendure-Manager auf OFF, Node-RED-Flows und HA-Automationen, die Leistung setzen, aus. Die App erkennt eine zweite Regelung nicht.
+2. **Schreibweg nur für die Controller-IP.** Keine pauschale LAN-Freigabe, keine Portweiterleitung ins Internet.
+3. **Vor jedem Umbau: „Alle auf Nur Lesen“** und prüfen, dass die Speicher keine unerwünschte Leistung fahren.
 
-- **Zendure Manager:** Bei gestoppten anderen Regelungen und gesperrtem GRID-Schreibweg Status abfragen, Manager auf OFF stellen, tatsächlichen Zustand prüfen. Official Zendure-HA bleibt aktiv. Bei erneutem SMART durch Node-RED oder andere Automationen droht Doppelregelung; die Bridge schaltet nicht automatisch erneut OFF. Alle weiteren Node-RED-/HA-Automationen deaktivieren, die Leistungsbefehle senden oder die Regelung wieder aktivieren könnten. Vollständige lokale Konfiguration prüfen.
-- **FRITZ!Box:** Die Home-Assistant-Integration FRITZ!Box Tools muss die Hyper-Gerätetracker mit IP, MAC und eindeutigem Internetzugangsschalter anbieten. Geräte erkennen, MAC und IP mit der FRITZ!Box vergleichen, Zuordnung einmal ausdrücklich bestätigen. Anschließend ausgewählte Hyper sperren/freigeben und die Rückmeldung prüfen. Ein gesperrter FRITZ!Box-Schalter bleibt auch nach App-Stopp gesperrt.
-- **Cloud MQTT:** Cloud-Ziele prüfen, öffentliche Hersteller-DNS-Adressen und Port kontrollieren, ausdrücklich sperren. Anzahl beobachteter Verbindungen kann 0 sein; das ist kein Nachweis für bereits blockierten Verkehr. Aktiven Status und aktuelle Reports abwarten. Optionale IP-Liste erlaubt bestätigte manuelle IPs und ausgeschlossene DNS-Ziele. Andere Prozesse mit dem gleichen Ziel/Port können mitbetroffen sein. Die Sperre gilt auf dem HA-Host und umfasst nicht alle Zendure-HTTPS-/Firmwareverbindungen.
-- Erst nach bestätigtem Manager OFF und deaktivierten weiteren Leistungsregelungen Schreibweg für die benötigten Speicher und geprüfte Controller-Shelly-Quell-IP freigeben. Nur GRID darf regeln. Alle bisherigen Schreibschutzmechanismen bleiben bestehen. Die Bridge stellt keine automatische Exklusivität des Managers her.
-- Nicht gleichzeitig die interne MQTT Bridge oder weitere Apps dieselben Cloud-/Router-Sperren verwalten lassen. Eine Sperre der Internetverbindung direkt am Hyper ist unabhängig von der Host-Sperre der ZHA-MQTT-Verbindung.
+## Installation
 
-## MQTT-Testmitschnitt (optional)
+Voraussetzung: Hyper 2000 sind bereits lokal auf den HA-Mosquitto eingestellt.
 
-Unter **Diagnose** bei Bedarf auf **Mitschnitt starten** klicken. Die Aufzeichnung ist nach einem App-Neustart aus. **Mitschnitt stoppen** beendet ausschließlich die Aufzeichnung; das MQTT-Gerätemonitoring und die GRID-Regelung laufen weiter. Anschließend den Mitschnitt als JSON speichern. Vor einem neuen Start wird das Ersetzen des vorherigen Mitschnitts ausdrücklich bestätigt. Der RAM-Inhalt geht bei App-Neustart verloren.
+1. **Mosquitto broker** installieren, starten, **„Beim Start ausführen“ einschalten.** Ohne laufenden Broker meldet die App nur „MQTT-Dienst nicht verfügbar“.
+2. Einstellungen → Apps → App-Store → ⋮ → **Repositories** → `https://github.com/surfer1264/mqtt-adapter-by-sepp` hinzufügen.
+3. **Zendure GRID MQTT Bridge** installieren. Home Assistant baut die App dabei lokal (dauert einige Minuten).
+4. App starten, **Web-Oberfläche öffnen**. Unter **Übersicht** muss „MQTT verbunden“ stehen. Zugangsdaten holt sich die App selbst vom Supervisor.
+5. Weiter mit **Einrichtung** (unten).
 
-## Vergleichstest 0.6.16 – Keine Shelly-Neukonfiguration (historisch)
+Ohne Repository (lokal): den Ordner `zendure_grid_bridge` per Samba in die Freigabe `addons` kopieren, dann im App-Store ⋮ → „Nach Updates suchen“ und die lokale App installieren.
 
-- Bestehende Shelly-Skripte, KVS und 4.500-ms-Intervall für den isolierten Test unverändert lassen. Für einen späteren getrennten Test kann der Controller-Takt im Configurator auf 6.000 ms geändert werden; dies ist keine Voraussetzung für das Update.
-- Nach gesichertem Update, bestätigtem Manager OFF und Prüfung der Sperren die exklusive GRID-Regelung wieder freigeben. Jörgs Berichtsstatistik und unseren MQTT-Mitschnitt im normalen, beaufsichtigten Betrieb etwa 10–15 Minuten parallel laufen lassen, sofern die Regelung stabil ist. Keine manuelle Lastserie erzwingen.
-- Diagnose: „Standby · quittiert, Stillstand offen“ und „Standby · nachträglich real bestätigt“ getrennt betrachten. Ein HTTP 200 mit `applied: null` bestätigt nur die erfolgreiche Gerätequittung, NICHT physische 0 W. Realzustand und Controller-Log kontrollieren. Fehlende Quittung, unklare Limits oder ausbleibende reale Bestätigung bleiben eigene Fehlerfälle.
-- Bei Auffälligkeiten sichere Leistung prüfen, GRID-Regelung beenden und Schreibweg sperren. Option `standby_ack_enabled: false` stellt nach App-Neustart das bisherige strenge HTTP-Verhalten her; keine Änderung der übrigen Funktionen. Sicherheitsversion 6 bleibt dabei bestehen.
-- Bei normalem Betrieb beide Protokolle speichern. Ein kürzerer Mitschnitt genügt. Die neue Version behebt nicht automatisch die übersprungenen Takte bei drei regulären Nichtnull-Befehlen.
+## Einrichtung
 
-## Vergleichstest 0.6.15 (historisch)
+Im Reiter **Einrichtung** der Reihe nach:
 
-- Der neue Diagnosepfad ändert keine Soll-/Ist-Werte und sendet weder zusätzliche Leseanfragen noch zusätzliche Schreibbefehle. Die bisherige 0.6.14-Kommunikation bleibt bestehen. Ein MQTT-Abonnement ist kein `getAll`-Befehl.
-- Mitschnitt manuell starten, bei „Energie-Topic-Abonnements“ auf 3 / 3 achten. Jörgs Controller normal laufen lassen; keine Lastsprünge oder manuelle Ladeversuche erzwingen. Ca. 15–20 min (früher speichern, wenn der Ringpuffer fast voll ist).
-- „properties/energy · Meldungen“ und „davon mit numerischen Leistungsfeldern“ beobachten. Wenn trotz normaler Aktivität keine Meldungen ankommen, ist das ebenfalls ein Ergebnis; keine zusätzlichen HEMS-Befehle senden, um das Topic zu erzwingen.
-- Mitschnitt stoppen, JSON speichern. Optional Jörgs im selben Zeitraum aufgezeichnetes Controller-Log sichern. Die neuen Feldwerte, Zeitabstände und Cache-Alter sind Diagnose und kein Nachweis physischer Messwerte. Ist-Leistungen in der HTTP-API bleiben unabhängig davon unverändert.
-- App- und Controller-Konfiguration unabhängig sichern; dieses Paket enthält keine Controller-Konfigurationsdaten.
+1. **MQTT-Verbindung** – zeigt Broker und Status. Nichts einzutragen.
+2. **Hyper übernehmen** – die App erkennt Hyper an ihren lokalen Reports. Gewünschte Geräte übernehmen und einen Kurznamen vergeben (z. B. `hyper01`). Alternativ unter **Sicherung** eine Gerätesicherung importieren.
+3. **Zendure GRID anbinden** – die angezeigten Adressen in den GRID-Configurator übernehmen, z. B. `192.168.1.50:8091/hyper01` (eigene HA-IP). Lesetest im Browser: `http://192.168.1.50:8091/hyper01/properties/report`.
+4. **HTTP-Schreibweiterleitung freigeben** – Quell-IP des sendenden Controller-Shelly eintragen (feste IP/DHCP-Reservierung!), Speicher markieren, bestätigen, dass nur GRID regelt. Beim Freigeben wird kein Leistungsbefehl gesendet.
+   - **Freigabe dauerhaft behalten** (Standard AUS): Ohne Haken endet die Freigabe bei Neustart, MQTT-Verlust oder veralteten Reports. Mit Haken wird sie nach Neustart erst bei MQTT-Verbindung und frischen passenden Reports wieder wirksam. Geräteänderung, Identitätskonflikt, Brokerwechsel, fehlgeschlagene Übertragung oder „Alle auf Nur Lesen“ löschen sie.
 
-## Vergleichstest 0.6.14 (historisch)
+### Erster Test
 
-Die App-Option `adaptive_refresh_enabled` ist standardmäßig aktiv. Sie kann auf false gestellt werden, falls die zusätzlichen Lesereports die reale Kommunikation belasten. In diesem Fall gilt wieder die bisherige Abfragestrategie (inkl. unveränderter 60-s-Abfrage); Sicherheitsversion 5 bleibt. Die Funktion verändert keine Sollwerte.
+1. GRID-Steuerung starten, **kontrolliert mit kleiner Leistung laden**. Leistung am Speicher mit GRID vergleichen.
+2. Manuelles Laden beenden – am Speicher prüfen, dass die Leistung **auf 0 W fällt**.
+3. Entladen erst bei ausreichendem SoC testen, danach wieder den Übergang auf 0 W prüfen.
+4. Schutzgrenzen nicht zum Testen absenken.
 
-- Controller-Einstellungen zunächst unverändert lassen. 10–15 Minuten beaufsichtigten normalen Betrieb mit Mitschnitt und Controller-Log erfassen. Keine erzwungenen Lastsprünge nötig.
-- Unter Diagnose die Zähler „Zusätzliche getAll-Bedarfsabfragen“, fehlgeschlagene Bedarfsabfragen, Standby noch offen und HTTP-Reportwerte vergleichen. Ein geringerer Standby-504-Anteil und aktuelleres MQTT-Empfangsalter sind erwartete, nicht garantierte Effekte.
-- Bei auffälliger Regelung Test sicher beenden, Leistungszustand prüfen und Mitschnitte speichern. Keine gleichzeitige Regelung durch ZHA/Node-RED und GRID.
+## Update
 
-## Vergleichstest 0.6.13 (historische Zeitdiagnose)
+1. GRID-Regelung pausieren, Leistung am Speicher prüfen.
+2. **Diagnose → Mitschnitt speichern** (falls einer läuft) und **Sicherung → Geräte sichern**.
+3. **„Alle auf Nur Lesen“**.
+4. Im App-Store ⋮ → „Nach Updates suchen“ → Update installieren. **Nicht deinstallieren** – sonst ist die Gerätezuordnung weg.
+5. App starten, „MQTT verbunden“ und frische Reports abwarten.
+6. **Schreibweg neu freigeben.** Bei einer neuen Sicherheitsversion (steht im Changelog) wird eine gespeicherte Freigabe absichtlich nicht übernommen.
+7. GRID-Regelung wieder starten.
 
-- Jörgs Controller-Berichtsstatistik muss bereits mitschreiben. Den neuen MQTT-/HTTP-Mitschnitt in der Bridge starten und Startzeit notieren. 15–20 Minuten regulären Betrieb beobachten; möglichst Phasen mit drei aktiven Hyper und einzelne aktive Hyper vergleichen, ohne zusätzliche Last oder Reglerwechsel zu erzwingen.
-- In **Diagnose** prüfen, dass „HTTP-Reportabfragen“ ansteigt. „Ø Serverzeit“, „längste Serverzeit“ und „ältester Leistungswert“ sind zusammengefasste Messwerte seit Beginn des Mitschnitts. Die tatsächliche Messwertaktualität am Hyper kann vom MQTT-Empfangsalter abweichen; Serverzeit enthält weder Verbindungsaufbau noch den gesamten Netzwerk-Roundtrip zum Shelly.
-- Mitschnitt stoppen und JSON speichern. Zeitgleich Jörgs Controller-Rohlog (`.log.gz`) für den überlappenden Zeitraum speichern. Keine parallelen Schreibtests, Änderungen der Reglereinstellungen oder zusätzliche aktiven Diagnosen. Den RAM-Ringpuffer (16.000 Ereignisse) im Blick behalten; die neue Lesediagnose erzeugt zusätzliche Einträge.
-- Diagnose-Update allein behebt weder übersprungene Regeltakte noch die verzögerte Standby-Bestätigung. Ein möglicher anderer Regeltakt muss mit Jörg getrennt abgestimmt werden. Keine HTTP-200-Antwort für einen noch nicht bestätigten Standby-Zustand vortäuschen.
+## Die Reiter
 
-## Kurzer Vergleichstest und Rückkehr
+| Reiter | Inhalt |
+| --- | --- |
+| **Übersicht** | Eingerichtete Speicher mit SoC, Leistung, Report-Alter, Freigabestatus; Status von Cloud-Sperre, FRITZ!Box und Manager (wenn aktiviert). |
+| **Einrichtung** | MQTT-Status, Hyper übernehmen, GRID-Adressen, Schreibweg freigeben/sperren. |
+| **Cloud-Wartung** | Optionale Cloud-MQTT-Sperre, FRITZ!Box-Internetsperre, Zendure-Manager OFF (siehe unten). |
+| **Sicherung** | Gerätezuordnung exportieren/importieren (ohne Zugangsdaten und Freigaben). Hinweise vor dem Entfernen der App. |
+| **Diagnose** | Gesamtdiagnose, letzte Übertragungen, abgewiesene Schreibanfragen mit Grund und Quell-IP, Standby-Aufträge, Rohdaten zur Betriebsrichtung, MQTT-Testmitschnitt. |
 
-**0.6.12:** Kontrollierter kurzer Test mit laufendem Mitschnitt. Im Diagnosebereich auf den Zähler „Standby · Schnellpfad bei bestätigten Null-Limits“ achten. Ein beschleunigt gesendeter Aus-Befehl ist noch kein bestätigter Stillstand. Tatsächliche Leistungen am Hyper bzw. HA kontrollieren; bei unerwarteten Leistungen Test beenden, sicheren Zustand überprüfen und erst dann zur bekannten Regelung wechseln. Eine Bridge-Abschaltung alleine beendet keine physische Leistung.
+## Optionen (App → Konfiguration)
 
-- GRID-Leistung und Standby-Verhalten wie in 0.6.8 testen. Bei unerwarteter Leistung abbrechen und auf bekannte sichere Regelung zurückkehren. Die Vor-Nullsetzung aus 0.6.6 bei aktiver Automatik ist nicht auf Hardware bestätigt.
-- Bei Bedarf vor dem Test den MQTT-Testmitschnitt manuell starten; nach dem Test stoppen und speichern, bevor die Bridge gestoppt wird.
-- GRID-Regelung sicher beenden, tatsächliche Leistungswerte kontrollieren, „Nur Lesen“. Vor Rückkehr zu ZHA die GRID-Bridge stoppen; die eigene Cloud-Sperre endet ohne Erneuerung spätestens nach 5 Minuten (oder ausdrücklich freigeben, falls gewünscht). FRITZ!Box-Sperren nicht automatisch verändern.
-- Bestehende ZHA-Regelung und Node-RED-Flows anschließend manuell wieder aktivieren, keine Doppelregelung. Wenn lokale Cloud-Sperre weiter benötigt wird, vor Rückkehr die zuständige Sperrverwaltung prüfen und kontrolliert wiederherstellen.
+| Option | Standard | Bedeutung |
+| --- | --- | --- |
+| `bridge_host` | leer | HA-LAN-IP. Leer = automatisch. Nur eintragen, wenn die Erkennung scheitert. |
+| `bridge_port` | 8091 | HTTP-Port für den GRID-Controller. |
+| `report_timeout_seconds` | 120 | Ältere Reports werden nicht ausgeliefert. |
+| `adaptive_refresh_enabled` | an | Zusätzliche, begrenzte getAll-Abfragen bei aktiver Regelung/offenem Standby. Aus = nur alle 60 s. |
+| `standby_ack_enabled` | an | Quittierter Aus-Befehl wird sofort mit HTTP 200 (`device_confirmed`, `standbyPending`) beantwortet; Stillstand wird danach aus MQTT bestätigt. Aus = strenge Antwort erst nach bestätigtem Stillstand. |
+| `cloud_mqtt_test_enabled` | aus | Cloud-MQTT-Sperre am HA-Host. |
+| `wan_control_enabled` | aus | FRITZ!Box-Internetsperre der Hyper. |
+| `manager_control_enabled` | aus | Zendure-Manager-Status und OFF-Schalter. |
 
-## Neuinstallation
+## Cloud-Wartung (optional)
 
-Mosquitto muss laufen, Hyper bereits lokal eingerichtet. App-Ordner wie oben in addons kopieren, lokale App im Store installieren, starten und Oberfläche öffnen. Unter Einrichtung Geräte anhand geprüfter MQTT-Zuordnung übernehmen oder Gerätesicherung importieren. MQTT-Verbindungsdaten werden automatisch vom Supervisor bezogen. Standardport 8091.
+Alle drei Funktionen sind ab Werk **aus** und werden in der Konfiguration einzeln aktiviert. Die Übersicht fragt ihren Status nur lesend ab; die App schaltet nichts automatisch.
 
-**Wichtig:** Diese App verändert weder die interne Zendure HA MQTT Bridge noch Shelly-Skripte. Dieses Entwicklerpaket enthält ausschließlich Bridge-Quellcode und Dokumentation; keine Controller-Skripte oder persönlichen Konfigurationen. Softwaretests ersetzen den Test an realer Hardware nicht.
+- **Zendure Manager:** Bei gesperrtem Schreibweg Status abfragen, auf OFF stellen, Zustand prüfen. Die Zendure-HA-Integration darf für Entitäten und Statistik aktiv bleiben. Schaltet eine Automation den Manager wieder auf SMART, droht Doppelregelung – die App schaltet **nicht** erneut OFF.
+- **FRITZ!Box:** Benötigt die HA-Integration *FRITZ!Box Tools* mit Gerätetrackern (IP, MAC, Internetzugangsschalter). Zuordnung per MAC einmal bestätigen, dann einzelne oder alle Hyper sperren/freigeben. Eine Sperre bleibt auch nach App-Stopp bestehen.
+- **Cloud-MQTT-Sperre:** Liest den Cloud-Endpunkt aus der Zendure-HA-Konfiguration (nur lesend), sperrt das bestätigte öffentliche Ziel per nftables am HA-Host. Optionale IP-Liste für manuelle Ergänzungen/Ausnahmen. Die Sperre erneuert sich zeitlich begrenzt; nach App-Stopp läuft sie **binnen 5 Minuten** aus. Sie betrifft nur MQTT, nicht alle HTTPS-/Firmware-Verbindungen. 0 beobachtete Verbindungen sind kein Nachweis einer wirksamen Sperre.
+
+Diese Sperren nicht gleichzeitig von einer anderen App (z. B. der internen Zendure HA MQTT Bridge) verwalten lassen.
+
+## MQTT-Testmitschnitt
+
+**Diagnose → Mitschnitt starten.** Zeichnet Befehle, Quittungen und Reports pseudonymisiert im RAM auf (Ringpuffer). **Stoppen** beendet nur die Aufzeichnung, nicht die Bridge. Danach **als JSON speichern** – bei App-Neustart ist der Inhalt weg. Standardmäßig aus.
+
+## Fehlerbehebung
+
+| Meldung / Symptom | Ursache und Abhilfe |
+| --- | --- |
+| Log: „MQTT-Dienst nicht verfügbar; neuer Versuch in 30 Sekunden – Grund: …“ | Mosquitto läuft nicht oder ist nicht eingerichtet. Mosquitto starten, „Beim Start ausführen“ an, dann Bridge neu starten. |
+| HTTP 403 „Quell-IP nicht freigegeben“ | Controller sendet von anderer IP als freigegeben. Tatsächliche Quell-IP steht unter Diagnose → Abgewiesene Schreibanfragen. |
+| HTTP 403 „Schreibweg für diesen Speicher nicht freigegeben“ | Speicher in der Freigabe markieren (nach Update/Neustart ggf. erneut). |
+| HTTP 404 „Unbekannter Speicher“ | Kurzname in der GRID-Adresse stimmt nicht mit der Einrichtung überein. |
+| HTTP 409 „Seriennummer … stimmt nicht überein“ / „Konflikt der Geräteidentität“ | GRID-Adresse zeigt auf den falschen Hyper. Zuordnung prüfen. |
+| HTTP 422 | Befehl nicht eindeutig übersetzbar (z. B. widersprüchliche Limits). Befehl wird nicht weitergegeben. |
+| HTTP 503 „Kein aktueller MQTT-Report“ / „MQTT nicht verbunden“ | Hyper sendet keine Reports oder Broker-Verbindung weg. Hyper online? Mosquitto läuft? |
+| HTTP 503 „Keine eindeutige Betriebsrichtung“ | Lade- und Entladeleistung widersprüchlich oder zeitlich nicht vergleichbar; meist nach wenigen Sekunden vorbei. |
+| HTTP 502 „Hyper meldet success=0“ | Hyper hat den Befehl abgelehnt. |
+| HTTP 504 „Standby noch nicht bestätigt …“ | Aus-Befehl gesendet, Stillstand aber noch nicht durch frische Werte belegt. Nächster 0-W-Befehl setzt fort. Nach 120 s ohne Bestätigung: **realen Gerätezustand prüfen**. |
+
+Ein HTTP 200 mit `applied: null` bestätigt nur die Gerätequittung, **nicht** physische 0 W.
+
+## Rückweg / Deinstallation
+
+1. GRID-Regelung sicher beenden, reale Leistung prüfen.
+2. **„Alle auf Nur Lesen“**.
+3. App stoppen, Autostart aus. Eigene Cloud-Sperre endet binnen 5 Minuten; FRITZ!Box-Sperren bleiben bestehen, bis sie manuell freigegeben werden.
+4. Erst dann die bisherige Regelung (Zendure-HA-Manager, Node-RED) wieder aktivieren.
