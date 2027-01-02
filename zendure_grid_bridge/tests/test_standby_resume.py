@@ -162,6 +162,100 @@ class StandbyResume(unittest.TestCase):
                      "gridInputPower":1201,"outputHomePower":0})
         self.expect(504);self.assertEqual(self.phase(),"failed")
         self.expect(504);self.assertEqual(len(self.writes()),1)
+    # 0.7.2: A delayed follow-up 0 W request must not be blocked forever
+    # by a preflight that never attempted a device write.
+    def preflight_only(self):
+        self.arm();self.delayed();self.write(dict(P,inputLimit=40))
+        self.now+=8;self.report({"gridInputPower":40})
+        self.expect(504);self.assertEqual(self.phase(),"prepare_limits")
+        self.assertEqual(len(self.writes()),1)
+        return self.b.stop_jobs[m.route(D)]
+
+    def test_preflight_expires_then_fresh_zero_request_restarts(self):
+        old=self.preflight_only()
+        self.now+=8;self.report({"autoModel":8,"inputLimit":0,"outputLimit":0})
+        # The controller waits more than two minutes before its next 0 W.
+        self.now+=130;self.report({"gridInputPower":40,"outputHomePower":0})
+        self.expect(504)
+        self.assertTrue(old["cancelled"])
+        self.assertIsNot(old,self.b.stop_jobs[m.route(D)])
+        self.assertEqual(self.phase(),"prepare_limits")
+        self.assertEqual(len(self.writes()),1)  # stale limits cannot authorize OFF
+        self.report({"autoModel":8,"inputLimit":0,"outputLimit":0})
+        self.b.client.on_command=None
+        self.assertTrue(self.write(STOP)["applied"])
+        self.assertEqual(len(self.writes()),2)
+        self.assertEqual(self.writes()[-1][1]["arguments"][0]["autoModel"],0)
+        self.assertTrue(any(e["event"]=="standby_preflight_restart" for e in self.b.trace_export()["events"]))
+
+    def test_expired_preflight_current_limits_can_authorize_new_stop(self):
+        old=self.preflight_only()
+        self.now+=121
+        self.report({"autoModel":8,"inputLimit":0,"outputLimit":0,
+                     "gridInputPower":40,"outputHomePower":0})
+        self.b.client.on_command=None
+        self.assertTrue(self.write(STOP)["applied"])
+        self.assertTrue(old["cancelled"]);self.assertEqual(len(self.writes()),2)
+
+    def test_expired_preflight_never_restarts_from_background_or_report(self):
+        old=self.preflight_only()
+        self.now+=130
+        self.report({"autoModel":8,"inputLimit":0,"outputLimit":0,"gridInputPower":40,"outputHomePower":0})
+        self.b.trace_tick();self.b.check_grants();self.b.poll_reports();self.b.status()
+        self.assertIs(old,self.b.stop_jobs[m.route(D)])
+        self.assertEqual(len(self.writes()),1)
+        self.assertEqual(self.phase(),"expired")
+
+    def test_expired_preflight_cannot_restart_from_another_peer(self):
+        self.b.arm(dict(names=["hyper01"],ips=[CTRL,"192.168.10.6"],exclusive=True,persistent=False,revision=self.b.revision()))
+        self.delayed();self.write(dict(P,inputLimit=40))
+        self.now+=8;self.report({"gridInputPower":40});self.expect(504)
+        old=self.b.stop_jobs[m.route(D)]
+        self.now+=121
+        self.report({"autoModel":8,"inputLimit":0,"outputLimit":0,"gridInputPower":40,"outputHomePower":0})
+        self.expect(409,peer="192.168.10.6")
+        self.expect(403,peer="192.168.10.99")
+        self.assertIs(old,self.b.stop_jobs[m.route(D)])
+        self.assertEqual(len(self.writes()),1)
+
+    def test_preflight_timeout_detected_inside_request_can_be_replaced(self):
+        old=self.preflight_only()
+        self.now+=121
+        self.report({"gridInputPower":40,"outputHomePower":0})
+        # Simulate the deadline being crossed within an already admitted POST.
+        with self.b.lock,self.assertRaises(m.RequestError) as err:
+            self.b.tx_check(self.b.find("hyper01"),old)
+        self.assertEqual(err.exception.status,504)
+        self.assertEqual(self.phase(),"failed")
+        self.assertTrue(old["stopPreflightExpired"])
+        self.report({"autoModel":8,"inputLimit":0,"outputLimit":0})
+        self.b.client.on_command=None
+        self.assertTrue(self.write(STOP)["applied"])
+        self.assertTrue(old["cancelled"]);self.assertEqual(len(self.writes()),2)
+
+    def test_expired_preflight_nonzero_limits_still_need_pre_zero(self):
+        self.preflight_only();self.now+=121
+        self.report({"autoModel":8,"inputLimit":1200,"outputLimit":0,"gridInputPower":40,"outputHomePower":0})
+        self.expect(504)
+        self.assertEqual(self.phase(),"await_pre_zero")
+        self.assertEqual(self.writes()[-1][1]["properties"],{"inputLimit":0})
+        self.assertEqual(len(self.writes()),2)
+        # Even the pre-zero write alone makes the expired job non-restartable.
+        self.now+=121;self.report({"autoModel":8,"inputLimit":0,"outputLimit":0,"gridInputPower":40,"outputHomePower":0})
+        self.expect(504);self.expect(504)
+        self.assertEqual(self.phase(),"failed")
+        self.assertEqual(len(self.writes()),2)
+
+    def test_expired_rejected_stop_does_not_restart(self):
+        self.arm()
+        def reject(c,base,tail,body):
+            if tail=="function/invoke":
+                c.emit(base+"/"+tail+"/reply",{"messageId":body["messageId"],"success":0})
+        self.b.client.on_command=reject
+        self.expect(502);self.assertEqual(self.phase(),"failed")
+        self.now+=121;self.report()
+        self.expect(502);self.assertEqual(len(self.writes()),1)
+
     def test_completed_stop_reconfirm_current_data_without_resend(self):
         self.arm();self.assertTrue(self.write(STOP)["applied"])
         self.assertTrue(self.write(STOP)["applied"])
