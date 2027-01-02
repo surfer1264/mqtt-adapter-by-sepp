@@ -41,6 +41,7 @@ Im Reiter **Einrichtung** der Reihe nach:
 3. **Zendure GRID anbinden** – die angezeigten Adressen in den GRID-Configurator übernehmen, z. B. `192.168.1.50:8091/hyper01` (eigene HA-IP). Lesetest im Browser: `http://192.168.1.50:8091/hyper01/properties/report`.
 4. **HTTP-Schreibweiterleitung freigeben** – Quell-IP des sendenden Controller-Shelly eintragen (feste IP/DHCP-Reservierung!), Speicher markieren, bestätigen, dass nur GRID regelt. Beim Freigeben wird kein Leistungsbefehl gesendet.
    - **Freigabe dauerhaft behalten** (Standard AUS): Ohne Haken endet die Freigabe bei Neustart, MQTT-Verlust oder veralteten Reports. Mit Haken wird sie nach Neustart erst bei MQTT-Verbindung und frischen passenden Reports wieder wirksam. Geräteänderung, Identitätskonflikt, Brokerwechsel, fehlgeschlagene Übertragung oder „Alle auf Nur Lesen“ löschen sie.
+   - **Wichtig:** Bestätigt der Broker einen Leistungsbefehl nicht rechtzeitig, nimmt die Bridge die Freigabe für **alle Speicher** zurück – auch eine dauerhafte. Details und was zu tun ist: [Fehlerbehebung](#fehlerbehebung).
 
 ### Erster Test
 
@@ -110,9 +111,20 @@ Diese Sperren nicht gleichzeitig von einer anderen App (z. B. der internen Zendu
 | HTTP 503 „Kein aktueller MQTT-Report“ / „MQTT nicht verbunden“ | Hyper sendet keine Reports oder Broker-Verbindung weg. Hyper online? Mosquitto läuft? |
 | HTTP 503 „Keine eindeutige Betriebsrichtung“ | Lade- und Entladeleistung widersprüchlich oder zeitlich nicht vergleichbar; meist nach wenigen Sekunden vorbei. |
 | HTTP 502 „Hyper meldet success=0“ | Hyper hat den Befehl abgelehnt. |
+| HTTP 503 „MQTT-PUBACK fehlt; Schreibfreigabe zurückgenommen“ oder HTTP 502 „MQTT-Publish fehlgeschlagen“ | Der Broker hat einen Leistungsbefehl nicht innerhalb von 0,8 s bestätigt oder abgelehnt. Die Bridge weiß dann nicht, ob der Befehl angekommen ist, und nimmt die Schreibfreigabe für **alle Speicher** zurück (auch eine dauerhafte). Danach bekommt GRID für jeden Speicher HTTP 403. Siehe Kasten unten. |
 | HTTP 504 „Standby noch nicht bestätigt …“ | Aus-Befehl gesendet, Stillstand aber noch nicht durch frische Werte belegt. Nächster 0-W-Befehl setzt fort. Nach 120 s ohne Bestätigung: **realen Gerätezustand prüfen**. |
 
 Ein HTTP 200 mit `applied: null` bestätigt nur die Gerätequittung, **nicht** physische 0 W.
+
+> **⚠️ Nach zurückgenommener Schreibfreigabe (PUBACK fehlt / Publish fehlgeschlagen)**
+>
+> Die Hyper behalten den **zuletzt ausgeführten Befehl**. GRID kann sie nicht mehr ändern – ein Speicher kann also weiter laden oder entladen.
+>
+> 1. **Reale Leistung aller Speicher prüfen.** Bei Bedarf Regelung pausieren oder einen sicheren Zustand herstellen.
+> 2. Ursache klären: Mosquitto-Protokoll, Last auf dem HA-Host, Netzwerk. Die Bridge verbindet sich selbst neu („MQTT verbunden“ abwarten).
+> 3. Unter **Einrichtung** Schreibweg und Controller-IP **neu freigeben**, dann GRID wieder regeln lassen.
+>
+> Die Freigabe wird absichtlich nicht automatisch wiederhergestellt: Bei unklarer Zustellung könnte ein Befehl sonst doppelt oder verspätet ausgeführt werden.
 
 ## Rückweg / Deinstallation
 
